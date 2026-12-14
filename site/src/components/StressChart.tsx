@@ -1,4 +1,4 @@
-import React,{useMemo,useState} from 'react';
+import React,{useEffect,useMemo,useState} from 'react';
 import {CartesianGrid,ReferenceLine,ResponsiveContainer,Scatter,ScatterChart,Tooltip,XAxis,YAxis,ZAxis} from 'recharts';
 import {ChartContainer,ChartTooltipContent,type ChartConfig} from './ui/chart';
 
@@ -10,26 +10,54 @@ type Point={id:string;depth:number;days:number;daysScale:number;period:string;de
 const config:ChartConfig={history:{label:'과거 회복 구간',color:'#9b87b5'},current:{label:'현재 상태',color:'#7c3aed'}};
 const pct=(value:number)=>`${(value*100).toFixed(2)}%`;
 const yTicks=[0,30,90,180,365,730,1000];
+const observedTqqqStart='2010-02-11';
+const syntheticPreferenceKey='stress-chart:include-synthetic';
+const syntheticPreferenceEvent='stress-chart-synthetic-change';
 
 export default function StressChart({stress}:{stress:StressData}){
   const [selected,setSelected]=useState<Point|null>(null);
+  const [includeSynthetic,setIncludeSynthetic]=useState(true);
+  useEffect(()=>{
+    const applySaved=()=>{
+      try{setIncludeSynthetic(localStorage.getItem(syntheticPreferenceKey)!=='false')}catch{}
+    };
+    const handlePreference=(event:Event)=>{
+      setIncludeSynthetic((event as CustomEvent<boolean>).detail);
+      setSelected(null);
+    };
+    const handleStorage=(event:StorageEvent)=>{if(event.key===syntheticPreferenceKey)applySaved()};
+    applySaved();
+    window.addEventListener(syntheticPreferenceEvent,handlePreference);
+    window.addEventListener('storage',handleStorage);
+    return ()=>{
+      window.removeEventListener(syntheticPreferenceEvent,handlePreference);
+      window.removeEventListener('storage',handleStorage);
+    };
+  },[]);
   const points=useMemo(()=>{
     const withEvents=(start:string,end:string)=>stress.events?.filter(event=>event.date>=start&&event.date<=end)??[];
-    const history=stress.episodes.filter(row=>!row.open).map((row,index):Point=>({id:`episode-${index}`,depth:-row.mdd,days:row.underwater_days,daysScale:Math.log1p(row.underwater_days),period:`${row.peak_date} — ${row.recovery_date}`,depthLabel:pct(row.mdd),peakDate:row.peak_date,troughDate:row.trough_date,recoveryDate:row.recovery_date,kind:'history',events:withEvents(row.peak_date,row.recovery_date!)}));
+    const history=stress.episodes.filter(row=>!row.open&&(includeSynthetic||row.peak_date>=observedTqqqStart)).map((row,index):Point=>({id:`episode-${index}`,depth:-row.mdd,days:row.underwater_days,daysScale:Math.log1p(row.underwater_days),period:`${row.peak_date} — ${row.recovery_date}`,depthLabel:pct(row.mdd),peakDate:row.peak_date,troughDate:row.trough_date,recoveryDate:row.recovery_date,kind:'history',events:withEvents(row.peak_date,row.recovery_date!)}));
     const currentBase={days:stress.current.underwater_days,daysScale:Math.log1p(stress.current.underwater_days),peakDate:stress.current.peak_date,recoveryDate:null,events:withEvents(stress.current.peak_date,stress.as_of)};
     return {history,current:[
       {...currentBase,id:'current',depth:-stress.current.drawdown,depthLabel:pct(stress.current.drawdown),period:`${stress.current.peak_date} — 기준일`,troughDate:stress.as_of,kind:'current'} as Point,
     ]};
-  },[stress]);
+  },[stress,includeSynthetic]);
   const all=[...points.history,...points.current];
   const maxDepth=Math.max(.2,...all.map(row=>row.depth));
   const xMax=Math.ceil(maxDepth/.1)*.1;
   const maxDays=Math.max(30,...all.map(row=>row.days));
   const ticks=yTicks.filter(value=>value<=maxDays*1.08);
   const select=(point:Point)=>setSelected(point);
+  const changeSynthetic=(value:boolean)=>{
+    setIncludeSynthetic(value);
+    setSelected(null);
+    try{localStorage.setItem(syntheticPreferenceKey,String(value))}catch{}
+    window.dispatchEvent(new CustomEvent<boolean>(syntheticPreferenceEvent,{detail:value}));
+  };
   const Dot=(props:any)=>{const point=props.payload as Point;const active=selected?.id===point.id;const current=point.kind==='current';const depthName=current?'현재 낙폭':'최대 하락';return <circle cx={props.cx} cy={props.cy} r={active?8:current?6.5:5} fill={current?'var(--color-current)':'var(--color-history)'} stroke={active?'#fff':current?'#fff':'transparent'} strokeWidth={active?3:current?2:0} className="stress-chart-dot" role="button" tabIndex={0} data-episode-id={point.id} aria-label={`${point.period}, ${depthName} ${point.depthLabel}, ${point.days}일 미회복. 상세 보기`} onClick={()=>select(point)} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();select(point)}}}/>;};
   return <div className={`stress-explorer${selected?' has-selection':''}`} data-stress-chart>
     <ChartContainer config={config} className="stress-chart-card">
+      <div className="stress-chart-toolbar"><span>{includeSynthetic?'합성·실제 데이터':'실제 데이터만'}</span><label className="stress-data-switch"><input type="checkbox" role="switch" checked={includeSynthetic} aria-label="합성 데이터 포함" onChange={event=>changeSynthetic(event.currentTarget.checked)}/><span aria-hidden="true"/>합성 데이터</label></div>
       <div className="stress-chart-canvas"><ResponsiveContainer width="100%" height="100%"><ScatterChart margin={{top:18,right:18,bottom:42,left:8}}>
         <CartesianGrid vertical={false} stroke="#ece7f1"/>
         <XAxis type="number" dataKey="depth" domain={[0,xMax]} tickFormatter={value=>`${Math.round(value*100)}%`} tick={{fill:'#786f82',fontSize:11}} tickLine={false} axisLine={false} label={{value:'하락폭',position:'bottom',offset:22,fill:'#5f566b',fontSize:11}}/>

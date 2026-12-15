@@ -122,6 +122,17 @@ def test_site_stress_distribution_matches_daily_briefing():
     assert all({'mdd','underwater_days','peak_date','trough_date','recovery_date'}<=set(row) for row in published['episodes'])
 
 
+def test_actual_only_stress_is_recomputed_from_tqqq_launch_date():
+    data=load_market_data(ROOT)
+    prices,weights=build_target_weights('tqqq_hold',data)
+    equity=run_weight_strategy(prices,weights,fee_rate=.001).equity
+    published=stress_history(equity)
+    expected=stress_history(equity.loc['2010-02-11':],include_actual=False)
+    assert published['actual']==expected
+    assert published['actual']['current']['peak_date']>='2010-02-11'
+    assert published['actual']['episodes']!=published['episodes']
+
+
 def test_market_events_are_serializable_for_stress_details():
     rows=events()
     assert rows

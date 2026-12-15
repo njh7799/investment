@@ -75,7 +75,9 @@ def current_vo_snapshot(prices):
         target_weight=target_weight,
     )
 
-def stress_history(equity):
+OBSERVED_TQQQ_START=pd.Timestamp('2010-02-11')
+
+def stress_history(equity,include_actual=True):
     """Serialize drawdown episodes for one strategy equity curve."""
     episodes=drawdown_episodes(equity)
     active=not episodes.empty and pd.isna(episodes.iloc[-1].recovery_date)
@@ -102,7 +104,7 @@ def stress_history(equity):
             open=pd.isna(row.recovery_date),
         ) for row in frame.itertuples()]
     displayed=episodes.loc[(episodes.mdd<=-.10)|(episodes.underwater_days>=30)]
-    return dict(
+    result=dict(
         as_of=str(equity.index[-1].date()),
         current=dict(
             peak_date=str(peak_date.date()),drawdown=current_drawdown,
@@ -114,6 +116,12 @@ def stress_history(equity):
         drawdowns=dict(threshold=-.10,count=int(len(depths)),worst=float(episodes.mdd.min()) if not episodes.empty else 0.0,episodes=rows(depths)),
         durations=dict(threshold_days=30,count=int(len(durations)),longest=int(episodes.underwater_days.max()) if not episodes.empty else 0,episodes=rows(durations)),
     )
+    if include_actual:
+        actual=equity.loc[equity.index>=OBSERVED_TQQQ_START]
+        if actual.empty:
+            raise ValueError('Stress history requires observations on or after the TQQQ launch date')
+        result['actual']=stress_history(actual,include_actual=False)
+    return result
 
 def attach_method_stress(methods,current_comparison,studies):
     """Attach stress data only when a method has one unambiguous equity curve."""

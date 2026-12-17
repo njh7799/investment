@@ -8,15 +8,19 @@ import pandas as pd
 from scripts import run_daily_routine as routine
 
 
-def test_target_session_runs_only_after_current_new_york_session_is_settled():
-    assert routine.target_session(pd.Timestamp("2026-10-28 21:59:00Z")) is None
+def test_target_session_uses_previous_session_before_settlement():
+    assert routine.target_session(pd.Timestamp("2026-10-28 21:59:00Z")) == pd.Timestamp(
+        "2026-10-27"
+    )
     assert routine.target_session(pd.Timestamp("2026-10-29 00:00:00Z")) == pd.Timestamp(
         "2026-10-28"
     )
 
 
-def test_target_session_skips_non_trading_day_instead_of_backfilling():
-    assert routine.target_session(pd.Timestamp("2026-11-01 00:00:00Z")) is None
+def test_target_session_uses_latest_settled_session_on_weekends():
+    assert routine.target_session(pd.Timestamp("2026-11-01 00:00:00Z")) == pd.Timestamp(
+        "2026-10-30"
+    )
 
 
 def test_routine_state_round_trips_and_invalid_state_is_ignored(tmp_path):
@@ -92,6 +96,8 @@ def test_market_update_retries_a_failed_full_refresh(monkeypatch):
             "scripts/update_market_data.py",
             "--mode",
             "daily",
+            "--session",
+            target.date().isoformat(),
             "--attempts",
             str(routine.MARKET_UPDATE_ATTEMPTS),
             "--retry-delay",

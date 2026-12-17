@@ -8,7 +8,6 @@ import math
 import os
 import sys
 import time
-from datetime import datetime
 from pathlib import Path
 from typing import Callable, Dict
 from zoneinfo import ZoneInfo
@@ -479,6 +478,7 @@ def write_csvs(
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=["full", "daily"], default="full")
+    parser.add_argument("--session", type=pd.Timestamp, help="Settled session for daily mode")
     parser.add_argument("--output-dir", type=Path, default=Path("assets"))
     parser.add_argument("--attempts", type=int, default=3)
     parser.add_argument("--retry-delay", type=int, default=60)
@@ -502,17 +502,13 @@ def main() -> int:
             "retry-delay cannot be negative"
         )
 
-    target: pd.Timestamp | None = None
     settled_session = latest_settled_session()
-    if args.mode == "daily":
-        target = pd.Timestamp(datetime.now(NEW_YORK).date())
-        if not is_nasdaq_session(target):
-            print(f"{target.date()} is not a Nasdaq session; nothing to update")
-            return 0
-        if target > settled_session:
-            raise DataValidationError(
-                f"{target.date()} has not been closed for two hours yet"
-            )
+    target = settled_session if args.mode == "daily" else None
+    if args.session is not None:
+        if target is None or not is_nasdaq_session(args.session) or args.session > settled_session:
+            raise DataValidationError("--session must be a settled Nasdaq session in daily mode")
+        target = args.session
+    through = target if target is not None else settled_session
 
     symbols = DAILY_SYMBOLS if args.mode == "daily" else SYMBOLS
     download = fetch_daily if args.mode == "daily" else fetch_all
@@ -521,11 +517,11 @@ def main() -> int:
         args.attempts,
         args.retry_delay,
         fetcher=lambda: download(
-            settled_session,
+            through,
             toss_requests_per_second=args.toss_requests_per_second,
         ),
     )
-    data = {name: frame.loc[:settled_session].copy() for name, frame in data.items()}
+    data = {name: frame.loc[:through].copy() for name, frame in data.items()}
     for name, frame in data.items():
         validate_ohlc(frame, name)
     write_csvs(data, args.output_dir, symbols)

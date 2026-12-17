@@ -25,8 +25,6 @@ from scripts.send_daily_briefing import (
 )
 from scripts.update_market_data import (
     DAILY_SYMBOLS,
-    NEW_YORK,
-    is_nasdaq_session,
     latest_settled_session,
 )
 
@@ -35,18 +33,8 @@ MARKET_UPDATE_ATTEMPTS = 3
 MARKET_UPDATE_RETRY_DELAY_SECONDS = 60
 
 
-def target_session(now: pd.Timestamp | None = None) -> pd.Timestamp | None:
-    current = pd.Timestamp.now(tz="UTC") if now is None else pd.Timestamp(now)
-    if current.tzinfo is None:
-        current = current.tz_localize("UTC")
-    else:
-        current = current.tz_convert("UTC")
-    current_day = pd.Timestamp(current.tz_convert(NEW_YORK).date())
-    if not is_nasdaq_session(current_day):
-        return None
-    if current_day > latest_settled_session(current):
-        return None
-    return current_day
+def target_session(now: pd.Timestamp | None = None) -> pd.Timestamp:
+    return latest_settled_session(now)
 
 
 def load_state(path: Path = STATE_FILE) -> dict[str, object]:
@@ -99,6 +87,8 @@ def update_market_data(target: pd.Timestamp) -> None:
             "scripts/update_market_data.py",
             "--mode",
             "daily",
+            "--session",
+            target.date().isoformat(),
             "--attempts",
             str(MARKET_UPDATE_ATTEMPTS),
             "--retry-delay",
@@ -217,9 +207,6 @@ def execute(target: pd.Timestamp, state_path: Path = STATE_FILE) -> None:
 
 def main() -> int:
     target = target_session()
-    if target is None:
-        print("No current settled Nasdaq session; skipping daily routine")
-        return 0
     try:
         execute(target)
     except Exception:

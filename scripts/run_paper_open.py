@@ -135,6 +135,34 @@ def check(root):
     print("checked", market.opening.isoformat(), result.note, len(result.fills), "Kakao OK")
 
 
+def serve(root, state=STATE):
+    """Recheck the wall clock after sleep. launchd need not interpret local hours."""
+    state.mkdir(mode=0o700, parents=True, exist_ok=True)
+    heartbeat = state / "clock.status"
+    checked_day = None
+    completed_day = None
+    previous_minute = None
+    while True:
+        current = now()
+        day = current.astimezone(NY).date()
+        if checked_day != day:
+            market = session(day)
+            checked_day = day
+        start = market.opening - timedelta(minutes=10) if market else None
+        minute = current.replace(second=0, microsecond=0)
+        if previous_minute != minute:
+            due = start.isoformat() if start else "closed"
+            tmp = heartbeat.with_suffix(".tmp")
+            tmp.write_text(f"{current.isoformat(timespec='seconds')} NY={day} start={due}\n")
+            tmp.replace(heartbeat)
+            previous_minute = minute
+        if (market and completed_day != day
+                and start <= current < market.opening + timedelta(minutes=15)):
+            main(root, state)
+            completed_day = day
+        time.sleep(10)
+
+
 def main(root, state=STATE):
     current = now()
     market = session(current.astimezone(NY).date())

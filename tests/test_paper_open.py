@@ -180,3 +180,46 @@ def test_mock_open_with_fresh_bid_then_ask(monkeypatch, tmp_path):
     assert marks == ["preflight", "signal-ready", "account", "ready", "quoting"]
     assert result.fills[-1].quantity == 99
     assert "매도 순액 $4,995.00" in result.message(MARKET)
+
+
+@pytest.mark.parametrize("day, expected_hour", [
+    (date(2026, 12, 22), 23),
+    (date(2027, 3, 15), 22),
+    (date(2027, 11, 8), 23),
+])
+def test_service_ignores_early_launch_and_runs_once_at_exchange_time(
+    day, expected_hour, monkeypatch, tmp_path,
+):
+    opening = paper.session(day).opening
+    start = opening - timedelta(minutes=10)
+    assert (start.hour, start.minute) == (expected_hour, 20)
+    calls = []
+    times = iter([start - timedelta(hours=7), start - timedelta(seconds=1),
+                  start, start + timedelta(seconds=10), opening])
+    monkeypatch.setattr(runner, "now", lambda: next(times))
+    monkeypatch.setattr(runner.time, "sleep", lambda n: None)
+    monkeypatch.setattr(runner, "main", lambda root, state:
+                        calls.append((state / "clock.status").read_text()))
+    with pytest.raises(StopIteration):
+        runner.serve(tmp_path, tmp_path)
+    assert len(calls) == 1
+    assert calls[0].startswith(start.isoformat())
+    assert f"start={start.isoformat()}" in calls[0]
+
+
+def test_service_rechecks_new_york_day_after_sleep_and_holiday(monkeypatch, tmp_path):
+    monday = paper.session(date(2026, 12, 28))
+    times = iter([
+        paper.datetime.fromisoformat("2026-12-25T23:20:00+09:00"),
+        paper.datetime.fromisoformat("2026-12-28T00:20:00+09:00"),
+        monday.opening - timedelta(minutes=9, seconds=51),
+    ])
+    calls = []
+    monkeypatch.setattr(runner, "now", lambda: next(times))
+    monkeypatch.setattr(runner.time, "sleep", lambda n: None)
+    monkeypatch.setattr(runner, "main", lambda root, state:
+                        calls.append((state / "clock.status").read_text()))
+    with pytest.raises(StopIteration):
+        runner.serve(tmp_path, tmp_path)
+    assert len(calls) == 1
+    assert "NY=2026-12-28 start=2026-12-28T23:20:00+09:00" in calls[0]

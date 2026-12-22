@@ -36,7 +36,7 @@ def install(check=False):
     suffix = "-check" if check else ""
     label = LABEL + suffix
     plist = Path.home() / "Library/LaunchAgents" / f"{label}.plist"
-    function = "check" if check else "main"
+    function = "check" if check else "serve"
     lib = ROOT / f".venv/lib/python{sys.version_info.major}.{sys.version_info.minor}/site-packages"
     interpreter = Path("/opt/homebrew/bin/python3")
     if not lib.is_dir() or not interpreter.exists():
@@ -58,10 +58,9 @@ def install(check=False):
         job["StandardOutPath"] = str(HOME / "check.status")
         (HOME / "check.status").unlink(missing_ok=True)
     else:
-        # Only the window matching today's New York opening time passes the gate.
-        job["StartCalendarInterval"] = [
-            {"Hour": hour, "Minute": minute} for hour in (22, 23) for minute in (20, 27, 30, 33)
-        ]
+        # Local calendar triggers have fired hours early on this Mac. Let the
+        # worker evaluate the exchange clock itself and restart it after a crash.
+        job["KeepAlive"] = True
     domain = f"gui/{os.getuid()}"
     subprocess.run(["/bin/launchctl", "bootout", f"{domain}/{label}"], capture_output=True)
     plist.write_bytes(plistlib.dumps(job))

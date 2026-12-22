@@ -6,6 +6,7 @@ import argparse
 import os
 from pathlib import Path
 import plistlib
+import shlex
 import shutil
 import subprocess
 import sys
@@ -14,6 +15,32 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 HOME = Path.home() / "Library/Application Support/InvestmentPaper"
 LABEL = "local.investment.paper-open"
+
+
+def install_readers(runtime):
+    # Run pinned code, even while the checkout is on an older version.
+    for name, call in (
+        ("dot-daily", "daily(Path.cwd())"),
+        ("dot-open", "read_open()"),
+    ):
+        path = HOME / name
+        code = (
+            "import sys; "
+            f"sys.path.insert(0, {str(runtime)!r}); "
+            "from pathlib import Path; from scripts.dot_alerts import daily, read_open; "
+            f"sys.exit({call})"
+        )
+        commands = [
+            "#!/bin/sh", "set -eu", "umask 077",
+            f"cd {shlex.quote(str(ROOT))}",
+            'if [ "$#" -eq 1 ] && [ "$1" = --test ]; then',
+            f"  echo 'DOT_MESSAGE'; echo '🔔 투자 알림 수신 테스트 · {name} · 실주문 없음'; exit 0",
+            "fi",
+            '[ "$#" -eq 0 ] || exit 2',
+        ]
+        commands.append('exec ".venv/bin/python" -IB -c ' + shlex.quote(code))
+        path.write_text("\n".join(commands) + "\n")
+        path.chmod(0o700)
 
 
 def install(check=False):
@@ -28,6 +55,7 @@ def install(check=False):
             ROOT / package / name for name in (
                 "paper_open.py", "run_paper_open.py", "toss_api.py",
                 "render_briefing_card.py", "send_daily_briefing.py",
+                "dot_alerts.py", "update_market_data.py",
             )
         ]
         for f in files:
@@ -41,6 +69,8 @@ def install(check=False):
     interpreter = Path("/opt/homebrew/bin/python3")
     if not lib.is_dir() or not interpreter.exists():
         raise RuntimeError("Use the project virtual environment on macOS with Homebrew Python")
+    if not check:
+        install_readers(runtime)
     code = (
         "import sys, pathlib; "
         f"sys.path[:0]=[{str(runtime)!r},{str(lib)!r}]; "
@@ -62,7 +92,13 @@ def install(check=False):
         # worker evaluate the exchange clock itself and restart it after a crash.
         job["KeepAlive"] = True
     domain = f"gui/{os.getuid()}"
-    subprocess.run(["/bin/launchctl", "bootout", f"{domain}/{label}"], capture_output=True)
+    bootout = subprocess.run(["/bin/launchctl", "bootout", f"{domain}/{label}"], capture_output=True)
+    if not bootout.returncode:
+        # launchd can still be unloading the previous worker when bootstrap starts.
+        for _ in range(50):
+            if subprocess.run(["/bin/launchctl", "print", f"{domain}/{label}"], capture_output=True).returncode:
+                break
+            time.sleep(0.1)
     plist.write_bytes(plistlib.dumps(job))
     subprocess.run(["/bin/launchctl", "bootstrap", domain, str(plist)], check=True)
     if check:

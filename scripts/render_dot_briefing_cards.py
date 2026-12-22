@@ -132,6 +132,8 @@ def parse(stdout: str) -> dict:
         if lines[-2] != f"[VO 상세 보기]({link})" or lines[-1] not in (
             "⚠️ 원격 동기화 실패",
             "⚠️ 기존 브리핑 발송 실패",
+            "⚠️ 원격 동기화 미확인",
+            "⚠️ 기존 브리핑 발송 미확인",
         ):
             raise ValueError("Unexpected trailing message")
         warning = lines[-1].removeprefix("⚠️ ")

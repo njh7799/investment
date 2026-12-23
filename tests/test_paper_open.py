@@ -11,7 +11,7 @@ from scripts.install_paper_wake import wake_times
 MARKET = paper.session(date(2026, 12, 22))
 OPEN = MARKET.opening
 SWAP = paper.Signal((D(1), D(0)), (D(".5"), D(".5")))
-WALLET = paper.Account({"SGOV": 101, "TQQQ": 0}, {"SGOV": 101, "TQQQ": 0}, D(99999), D(".001"))
+WALLET = paper.Account({"SGOV": 101, "TQQQ": 0}, {"SGOV": 101, "TQQQ": 0}, D(0), D(".001"))
 
 
 def test_sessions_cross_weekend_holiday_and_dst():
@@ -92,8 +92,9 @@ def test_missing_bid_no_purchase_and_missing_ask_keeps_proceeds():
 
 
 def test_no_rebalance_on_drift():
+    wallet = paper.Account({"SGOV": 49, "TQQQ": 102}, {}, D(11), D(".001"))
     change = paper.Signal(SWAP.after, SWAP.after)
-    assert not paper.simulate(MARKET, change, WALLET, lambda *a: pytest.fail("quote")).fills
+    assert not paper.simulate(MARKET, change, wallet, quotes).fills
 
 
 def test_trade_window_and_once_only_notification(monkeypatch, tmp_path):
@@ -131,8 +132,8 @@ def test_paper_memo_only_to_self_and_check_result(monkeypatch):
         runner.notify(None, "실주문 없음")
 
 
-def test_sellable_cap_ask_depth_and_no_use_of_existing_cash():
-    wallet = paper.Account(WALLET.shares, {"SGOV": 7}, D(1000000), D(".001"))
+def test_sellable_cap_ask_depth_and_no_unfilled_proceeds():
+    wallet = paper.Account(WALLET.shares, {"SGOV": 7}, D(0), D(".001"))
     def quote(symbol, side, earliest):
         if symbol == "SGOV":
             return paper.Quote(earliest, D(100), 100)
@@ -159,8 +160,9 @@ def test_account_to_cash_and_back():
     result = paper.simulate(MARKET, to_cash, WALLET, quote)
     assert result.balance == D("10089.90")
     half_entry = paper.Signal(to_cash.after, (D(0), D(".5")))
-    result = paper.simulate(MARKET, half_entry, WALLET, quote)
-    assert result.fills[0].quantity == 499 and result.balance == D("49.60")
+    cash = paper.Account(dict.fromkeys(paper.SYMBOLS, 0), {}, D(99999), D(".001"))
+    result = paper.simulate(MARKET, half_entry, cash, quote)
+    assert result.fills[0].quantity == 499 and result.balance == D("50049.10")
 
 
 def test_mock_open_with_fresh_bid_then_ask(monkeypatch, tmp_path):
@@ -223,3 +225,93 @@ def test_service_rechecks_new_york_day_after_sleep_and_holiday(monkeypatch, tmp_
         runner.serve(tmp_path, tmp_path)
     assert len(calls) == 1
     assert "NY=2026-12-28 start=2026-12-28T23:20:00+09:00" in calls[0]
+
+
+def wallet(sgov, tqqq, cash, fee="0"):
+    holdings = {"SGOV": D(sgov), "TQQQ": D(tqqq)}
+    return paper.Account(holdings, {s: int(q) for s, q in holdings.items()}, D(cash), D(fee))
+
+
+def quotes(symbol, side, earliest):
+    return paper.Quote(earliest, D(100 if symbol == "SGOV" else 50), 1000)
+
+
+def test_missed_buy_then_reversal_does_not_sell_nonexistent_shares():
+    result = paper.simulate(MARKET, paper.Signal(SWAP.after, SWAP.before), WALLET, quotes)
+    assert result.fills == () and "목표 구성 일치" in result.note
+
+
+def test_unchanged_target_recovers_missed_swap_each_day_from_real_balance():
+    signal = paper.Signal(SWAP.after, SWAP.after)
+    for _ in range(2):
+        result = paper.simulate(MARKET, signal, wallet(100, 0, 2000), quotes)
+        assert [(f.symbol, f.side, f.quantity) for f in result.fills] == [
+            ("SGOV", "매도", 40), ("TQQQ", "매수", 120)]
+        assert result.balance == 0 and "보완" in result.note
+
+
+def test_skipped_exit_and_unfilled_sell_do_not_fund_a_purchase():
+    signal = paper.Signal(SWAP.before, SWAP.before)
+    result = paper.simulate(MARKET, signal, wallet(50, 100, 0), quotes)
+    assert [(f.symbol, f.quantity) for f in result.fills] == [("TQQQ", 100), ("SGOV", 50)]
+    locked = paper.Account({"SGOV": 50, "TQQQ": 100}, {"TQQQ": 0}, D(300), D(0))
+    result = paper.simulate(MARKET, signal, locked, quotes)
+    assert not result.fills and "가능 수량" in result.note
+
+
+def test_new_signal_sizes_from_actual_holdings_and_existing_usd():
+    result = paper.simulate(MARKET, SWAP, wallet(60, 60, 1000), quotes)
+    assert [(f.symbol, f.quantity) for f in result.fills] == [("SGOV", 10), ("TQQQ", 40)]
+    assert result.balance == 0
+    result = paper.simulate(MARKET, SWAP, wallet(0, 0, 10000), quotes)
+    assert [(f.side, f.quantity) for f in result.fills] == [("매수", 50), ("매수", 100)]
+    assert result.balance == 0
+
+
+def test_missed_cash_leg_and_no_cash_drift():
+    target = (D(".5"), D(0))
+    signal = paper.Signal(target, target)
+    result = paper.simulate(MARKET, signal, wallet(100, 0, 0), quotes)
+    assert result.fills[0].quantity == 50 and result.balance == 5000
+    assert not paper.simulate(MARKET, signal, wallet(51, 0, 4900), quotes).fills
+
+
+def test_reserve_cash_and_count_fractional_holdings_without_selling_fractions():
+    target = (D(0), D(".5"))
+    result = paper.simulate(MARKET, paper.Signal(SWAP.before, target), wallet("99.5", 0, 50), quotes)
+    assert [(f.symbol, f.quantity) for f in result.fills] == [("SGOV", 99), ("TQQQ", 99)]
+    assert result.balance == 5000
+
+
+def test_stale_cross_symbol_quotes_do_not_create_fills():
+    def stale(s, side, t):
+        return paper.Quote(t + timedelta(seconds=11 if s == "TQQQ" else 0), D(100), 100)
+    result = paper.simulate(MARKET, SWAP, wallet(60, 40, 0), stale)
+    assert not result.fills and "시차" in result.note
+
+
+def test_reversal_to_already_held_mix_leaves_drift_alone():
+    assert not paper.simulate(MARKET, SWAP, wallet(49, 102, 0), quotes).fills
+
+
+def test_missed_cash_transitions_with_rounding_leftovers():
+    half = (D(".5"), D(0))
+    all_sgov = paper.Signal(SWAP.before, SWAP.before)
+    result = paper.simulate(MARKET, all_sgov, wallet(50, 0, 5000), quotes)
+    assert [(f.side, f.quantity) for f in result.fills] == [("매수", 50)]
+    result = paper.simulate(MARKET, paper.Signal(half, half), wallet(100, 0, 1), quotes)
+    assert [(f.side, f.quantity) for f in result.fills] == [("매도", 49)]
+    assert not paper.simulate(MARKET, all_sgov, wallet(100, 0, 99), quotes).fills
+
+
+def test_two_asset_sale_uses_new_bid_after_all_marks_and_new_ask_after_sale():
+    calls = []
+    def quote(symbol, side, earliest):
+        calls.append((symbol, side, (earliest - OPEN).total_seconds()))
+        offset, price = [(0, 100), (7, 50), (8, 90), (9, 50)][len(calls)-1]
+        return paper.Quote(OPEN + timedelta(seconds=offset), D(price), 1000)
+    result = paper.simulate(MARKET, SWAP, wallet(60, 60, 1000), quote)
+    assert calls == [("SGOV", "bids", 0), ("TQQQ", "bids", 0),
+                     ("SGOV", "bids", 7), ("TQQQ", "asks", 8)]
+    assert [(f.gross, f.quantity) for f in result.fills] == [(900, 10), (1900, 38)]
+    assert result.balance == 0

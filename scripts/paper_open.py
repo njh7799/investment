@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import datetime, timedelta
-from decimal import Decimal as D, ROUND_DOWN
+from dataclasses import dataclass, field, replace
+from datetime import date, datetime, timedelta
+from decimal import Decimal as D, InvalidOperation, ROUND_DOWN
 from pathlib import Path
 import time
 from zoneinfo import ZoneInfo
@@ -86,6 +86,66 @@ def verify_calendar(calendar, market):
 class Signal:
     before: tuple[D, D]
     after: tuple[D, D]
+    entry_day: date | None = field(default=None, compare=False)
+    cash_reference: D | None = field(default=None, compare=False)
+
+
+def _targets(data):
+    _, allocation, _, _ = build_active_vo_allocation(data)
+    weights = allocation.loc[:, list(SYMBOLS)]
+    before, after = (tuple(D(str(v)) for v in row) for row in weights.tail(2).to_numpy())
+    entry_day = None
+    if before == after and sum(w > 0 for w in after) == 1:
+        # Use the first actual trading session after the most recent signal.
+        changes = weights.ne(weights.shift()).any(axis=1)
+        last = weights.index.get_loc(changes[changes].index[-1])
+        entry_day = weights.index[last + 1].date()
+    return Signal(before, after, entry_day)
+
+
+def _history(client, symbol, count, earliest):
+    page = client.get_candles(symbol, count=count)
+    seen = set()
+    while True:
+        stamps = []
+        for row in page["candles"]:
+            stamp = datetime.fromisoformat(row["timestamp"])
+            if stamp.tzinfo is None:
+                raise ValueError
+            day = stamp.astimezone(NY).date()
+            stamps.append(day)
+            yield day, row
+        cursor = page.get("nextBefore")
+        if not stamps or min(stamps) <= earliest or not cursor:
+            return
+        if cursor in seen:
+            raise ValueError
+        seen.add(cursor)
+        page = client.get_candles(symbol, count=count, before=cursor)
+
+
+def _settled_bars(client, recent, symbol="TQQQ", count=40):
+    """Require a complete, unambiguous set of settled USD bars. Ignore today's candle."""
+    rows = {}
+    required = set(recent.date)
+    try:
+        for day, row in _history(client, symbol, count, min(required)):
+            if day not in required:
+                continue
+            if day in rows or row["currency"] != "USD":
+                raise ValueError
+            values = tuple(D(str(row[key + "Price"])) for key in ("open", "high", "low", "close"))
+            if not all(v.is_finite() and v > 0 for v in values):
+                raise ValueError
+            opening, high, low, close = values
+            if not (low <= opening <= high and low <= close <= high):
+                raise ValueError
+            rows[day] = values
+    except (InvalidOperation, KeyError, TypeError, ValueError, OverflowError) as error:
+        raise Stop("토스 일봉 형식 또는 가격 오류") from error
+    if rows.keys() != required:
+        raise Stop("토스 확정 일봉 누락")
+    return rows
 
 
 def signal(root: Path, market: Session, client):
@@ -95,33 +155,49 @@ def signal(root: Path, market: Session, client):
     for frame in (data.tqqq, data.qqq, data.ixic):
         if not frame.index[-32:].equals(recent) or frame.iloc[-32:].isna().any().any():
             raise Stop("직전 거래일 시세 누락")
-    candles = client.get_candles("TQQQ", count=40)["candles"]
-    closes = {
-        datetime.fromisoformat(row["timestamp"]).astimezone(NY).date(): D(row["closePrice"])
-        for row in candles if row["currency"] == "USD"
-    }
-    for date, close in data.tqqq.Close.tail(32).items():
-        if abs(closes.get(date.date(), ZERO) - D(str(close))) > D("0.00000001"):
-            raise Stop("토스와 TQQQ 종가 불일치")
-    _, allocation, _, _ = build_active_vo_allocation(data)
-    return Signal(*(tuple(D(str(row[s])) for s in SYMBOLS)
-                    for _, row in allocation.tail(2).iterrows()))
+    bars = _settled_bars(client, recent)
+    decision = _targets(data)
+    if any(abs(bars[d.date()][3] - D(str(close))) > D("0.00000001")
+           for d, close in data.tqqq.Close.tail(32).items()):
+        # Never alter the morning snapshot or feed a partial session into the strategy.
+        confirmed = _settled_bars(client, recent)
+        revised = data.tqqq.copy()
+        revised.loc[recent, ["Open", "High", "Low", "Close"]] = [
+            [float(value) for value in confirmed[d]] for d in recent.date
+        ]
+        data = replace(data, tqqq=revised)
+        updated = _targets(data)
+        if updated != decision:
+            raise Stop("TQQQ 종가 재조회 후 매매 신호 변경")
+        decision = updated
+
+    if decision.entry_day is not None:
+        # Freeze the cash/remainder distinction so falling prices do not turn change
+        # left over from a whole-share buy into a new signal the following night.
+        day = decision.entry_day
+        if decision.after[1]:
+            reference = D(str(data.tqqq.at[pd.Timestamp(day), "Open"]))
+        else:
+            index = pd.DatetimeIndex([day])
+            reference = _settled_bars(client, index, "SGOV", 200)[day][0]
+        return replace(decision, cash_reference=reference)
+    return decision
 
 
 @dataclass(frozen=True)
 class Account:
-    shares: dict[str, int]
+    shares: dict[str, D]
     sellable: dict[str, int]
     usd: D
     fee: D
 
 
 def account(client, seq):
-    shares = dict.fromkeys(SYMBOLS, 0)
+    shares = dict.fromkeys(SYMBOLS, ZERO)
     for item in client.get_holdings(seq)["items"]:
         symbol = item["symbol"]
         if symbol in shares and item["currency"] == "USD":
-            shares[symbol] += int(D(item["quantity"]))
+            shares[symbol] += D(item["quantity"])
     sellable = {}
     for symbol in SYMBOLS:
         for path, field in (("orders", "orders"), ("conditional-orders", "conditionalOrders")):
@@ -201,11 +277,14 @@ class Fill:
         return f"{self.quote.at.astimezone(KST):%H:%M:%S} {self.symbol} {self.side} {qty}주 × ${money(self.quote.price)}"
 
 
+def _fee(gross, rate):
+    return (gross * rate).quantize(CENTS, rounding=ROUND_DOWN) if gross > 10 else ZERO
+
+
 def fill(symbol, side, requested, limit, quote, rate):
     qty = min(requested, limit, quote.size)
     gross = quote.price * qty
-    fee = (gross * rate).quantize(CENTS, rounding=ROUND_DOWN) if gross > 10 else ZERO
-    return Fill(symbol, side, requested, qty, quote, fee)
+    return Fill(symbol, side, requested, qty, quote, _fee(gross, rate))
 
 
 @dataclass(frozen=True)
@@ -229,55 +308,109 @@ class Result:
         return message
 
 
+def _buy_quantity(budget, ask, rate):
+    """Whole shares affordable before the depth cap, including cent-truncated fees."""
+    ceiling = int(budget / ask.price)
+    qty = int(budget / (ask.price * (1 + rate)))
+    # Small trades have no fee. For larger trades verify the exact truncated fee.
+    qty = max(qty, min(ceiling, int(D(10) / ask.price)))
+    while qty < ceiling:
+        gross = (qty + 1) * ask.price
+        if gross + _fee(gross, rate) > budget:
+            break
+        qty += 1
+    return qty
+
+
+def _missed_leg(targets, wallet, bids, change):
+    """Classify positions, not percentage drift. Treat sub-share USD as rounding cash."""
+    for symbol, weight in targets.items():
+        if weight and not wallet.shares[symbol]:
+            return True
+        if not weight and wallet.shares[symbol] >= 1:
+            return True
+    active = [s for s in SYMBOLS if targets[s]]
+    if not active:
+        return False
+    if len(active) == 2:
+        # Both sleeves already exist. Never trade their price drift on a hold day.
+        # On a new signal only consider cash beyond both whole-share remainders.
+        return change.before != change.after and wallet.usd >= sum(
+            bids[s].price + _fee(bids[s].price, wallet.fee) for s in active
+        )
+    price = change.cash_reference or bids[active[0]].price
+    cash_position = wallet.usd >= price + _fee(price, wallet.fee)
+    return cash_position != (sum(targets.values()) < 1)
+
+
 def simulate(market, change, wallet, get_quote):
-    """Each run starts from the real account. Only simulated net proceeds fund a swap."""
-    if change.before == change.after:
-        return Result((), ZERO, "목표 유지 · 매매 없음")
-    sells, buys = [], []
-    for symbol, old, new in zip(SYMBOLS, change.before, change.after):
-        if new < old:
-            sells.append((symbol, int(wallet.shares[symbol] * (old - new) / old)))
-        elif new > old:
-            buys.append((symbol, new - old))
-    available = ZERO
+    """Reconcile a new or missed signal with actual positions, never with yesterday's fills."""
+    targets = dict(zip(SYMBOLS, change.after))
+    if (wallet.usd < 0 or any(q < 0 for q in wallet.shares.values())
+            or any(w < 0 for w in targets.values()) or sum(targets.values()) > 1):
+        raise Stop("보유 수량·현금 또는 목표 비중 확인 필요")
+    missed = change.before == change.after
+
+    # Mark held assets at executable bids. Obtain all marks before simulating any sale.
+    bids = {}
+    values = dict.fromkeys(SYMBOLS, ZERO)
+    for symbol in SYMBOLS:
+        if wallet.shares[symbol]:
+            bid = get_quote(symbol, "bids", market.opening)
+            if not bid:
+                return Result((), wallet.usd, "평가 호가 미확인 · 매매 생략")
+            bids[symbol] = bid
+            values[symbol] = wallet.shares[symbol] * bid.price
+    earliest = max((bid.at for bid in bids.values()), default=market.opening)
+    if any((earliest - bid.at).total_seconds() > 10 for bid in bids.values()):
+        return Result((), wallet.usd, "평가 호가 시차 초과 · 매매 생략")
+
+    if not _missed_leg(targets, wallet, bids, change):
+        return Result((), wallet.usd, "목표 구성 일치 · 비중 변동은 조정 안 함")
+
+    total = wallet.usd + sum(values.values())
+    gaps = {s: total * targets[s] - values[s] for s in SYMBOLS}
+    reserve = total * (1 - sum(targets.values()))
+    remaining = wallet.usd
     fills = []
-    earliest = market.opening
-    for symbol, requested in sells:
-        if not requested or not wallet.sellable[symbol]:
-            return Result(tuple(fills), available, "매도 가능 수량 부족 · 후속 매수 생략")
-        bid = get_quote(symbol, "bids", earliest)
-        if not bid:
-            return Result(tuple(fills), available, "매도 호가 미확인 · 후속 매수 생략")
-        sale = fill(symbol, "매도", requested, wallet.sellable[symbol], bid, wallet.fee)
+    for symbol, bid in bids.items():
+        requested = int(max(ZERO, -gaps[symbol]) / bid.price)
+        if not requested:
+            continue
+        limit = min(int(wallet.shares[symbol]), wallet.sellable[symbol])
+        if limit <= 0:
+            return Result(tuple(fills), remaining, "매도 가능 수량 부족 · 후속 매수 생략")
+        # A decision using another asset's later mark cannot fill at the earlier price.
+        if len(bids) > 1:
+            bid = get_quote(symbol, "bids", earliest)
+            if not bid or bid.at < earliest:
+                return Result(tuple(fills), remaining, "매도 호가 미확인 · 후속 매수 생략")
+        earliest = bid.at
+        sale = fill(symbol, "매도", requested, limit, bid, wallet.fee)
+        remaining += sale.gross - sale.fee
         fills.append(sale)
-        available += sale.gross - sale.fee
-        earliest = max(earliest, bid.at)
-    # A pure switch cannot spend a cent of the pre-existing USD balance.
-    cash_before = 1 - sum(change.before)
-    cash_draw = max(ZERO, sum(change.after) - sum(change.before))
-    cash_used = max(ZERO, wallet.usd) * cash_draw / cash_before if cash_draw else ZERO
-    funding = available + cash_used
-    base = sum(delta for _, delta in buys)
-    if buys and (funding <= 0 or base <= 0):
-        return Result(tuple(fills), available, "매수 재원 없음")
-    remaining = funding
-    # If only part of a sale is being rotated, reserve the new cash sleeve.
-    buy_pool = funding
-    if sum(change.after) < sum(change.before):
-        buy_pool = available * base / (base + sum(change.before) - sum(change.after))
-    for symbol, delta in buys:
+
+    # Each buy is limited by its own shortage and the cash left after actual simulated sales.
+    needs = {s: gap for s, gap in gaps.items() if gap > 0}
+    shortage = sum(needs.values())
+    pool = min(shortage, max(ZERO, remaining - reserve))
+    for symbol, gap in needs.items():
+        budget = min(remaining - reserve, pool * gap / shortage)
+        if budget <= 0:
+            continue
         ask = get_quote(symbol, "asks", earliest)
-        if not ask:
+        if not ask or ask.at < earliest:
             return Result(tuple(fills), remaining, "매수 호가 미확인 · 매수 생략")
-        budget = min(remaining, buy_pool * delta / base)
-        qty = int(budget / (ask.price * (1 + wallet.fee)))
-        extra = fill(symbol, "매수", qty + 1, qty + 1, ask, wallet.fee)
-        if extra.quantity == qty + 1 and extra.gross + extra.fee <= budget:
-            qty += 1
+        qty = _buy_quantity(budget, ask, wallet.fee)
         if not qty:
-            return Result(tuple(fills), remaining, "정수 1주 매수 재원 부족")
+            continue
         purchase = fill(symbol, "매수", qty, qty, ask, wallet.fee)
         remaining -= purchase.gross + purchase.fee
         fills.append(purchase)
+
+    if not fills:
+        note = "목표 일치" if not any(gaps.values()) else "정수 1주 조정 불가"
+        return Result((), remaining, note + " · 매매 없음")
     partial = any(f.quantity < f.requested for f in fills)
-    return Result(tuple(fills), remaining, "1호가 기준 · " + ("부분체결" if partial else "모의 체결"))
+    prefix = "미실행 보완" if missed else "신호 변경"
+    return Result(tuple(fills), remaining, prefix + " · " + ("부분체결" if partial else "모의 체결"))

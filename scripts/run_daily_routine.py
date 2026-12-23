@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the latest local market update, Kakao briefing, and git synchronization."""
+"""Run the latest local market update and git synchronization."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.send_daily_briefing import (
+    KAKAO_ENABLED,
     REPOSITORY_URL,
     persist_rotated_refresh_token,
     refresh_access_token,
@@ -193,12 +194,27 @@ def execute(target: pd.Timestamp, state_path: Path = STATE_FILE) -> None:
         print(f"Daily routine already completed for {target_text}; skipping")
         return
 
-    update_market_data(target)
-    if state.get("briefing_sent") is not True:
+    state.pop("failed_stage", None)
+    state["data_ready"] = False
+    save_state(state, state_path)
+    try:
+        update_market_data(target)
+    except Exception:
+        state["failed_stage"] = "update"
+        save_state(state, state_path)
+        raise
+    state["data_ready"] = True
+    save_state(state, state_path)
+    if KAKAO_ENABLED and state.get("briefing_sent") is not True:
         send_briefing()
         state["briefing_sent"] = True
         save_state(state, state_path)
-    commit_and_push(target)
+    try:
+        commit_and_push(target)
+    except Exception:
+        state["failed_stage"] = "push"
+        save_state(state, state_path)
+        raise
     state["pushed"] = True
     state["completed_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
     save_state(state, state_path)
@@ -211,7 +227,8 @@ def main() -> int:
         execute(target)
     except Exception:
         try:
-            notify_failure_once(target)
+            if KAKAO_ENABLED:
+                notify_failure_once(target)
         except Exception as notification_error:
             print(
                 f"Failed to send routine failure notice: {notification_error}",

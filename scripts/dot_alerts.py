@@ -37,14 +37,19 @@ def daily(root: Path, attempts=97):
             continue
         if not isinstance(progress, dict) or progress.get("market_date") != day:
             continue
-        flags = ("pushed", "briefing_sent", "failure_notified")
+        flags = ("data_ready", "pushed", "briefing_sent", "failure_notified")
         if any(not isinstance(progress.get(flag, False), bool) for flag in flags):
             continue
-        failed = progress.get("failure_notified") is True
+        stage_failed = progress.get("failed_stage")
+        if stage_failed == "update":
+            break
+        failed = stage_failed == "push" or progress.get("failure_notified") is True
         pushed = progress.get("pushed") is True
         # A Kakao outage can also prevent the failure notice from being recorded.
         if not (pushed or failed) and attempt < attempts - 1:
             continue
+        if progress.get("data_ready") is False:
+            break
         try:
             frames = load_prices(root)
             if any(frames[symbol].index[-1] != target for symbol in SYMBOLS):
@@ -54,7 +59,7 @@ def daily(root: Path, attempts=97):
             break
         print("DOT_MESSAGE", message, f"[VO 상세 보기]({VO_DETAIL_URL})", sep="\n")
         if not pushed:
-            stage = "원격 동기화" if progress.get("briefing_sent") is True else "기존 브리핑 발송"
+            stage = "원격 동기화" if progress.get("data_ready") or progress.get("briefing_sent") else "기존 브리핑 발송"
             outcome = "실패" if failed else "미확인"
             print(f"⚠️ {stage} {outcome}")
         return 0

@@ -4,6 +4,7 @@ import json
 from datetime import datetime
 
 import pandas as pd
+import pytest
 
 from scripts import run_daily_routine as routine
 
@@ -71,6 +72,37 @@ def test_failed_push_resumes_without_resending_briefing(tmp_path, monkeypatch):
 
     assert [name for name, _ in calls] == ["update", "push"]
     assert routine.load_state(path)["pushed"] is True
+
+
+@pytest.mark.parametrize("failure", [None, "update", "push"])
+def test_dot_only_routine(tmp_path, monkeypatch, failure):
+    target = pd.Timestamp("2026-12-22")
+    path = tmp_path / "state"
+    calls = []
+
+    def step(name):
+        calls.append(name)
+        if name == failure:
+            raise RuntimeError(name)
+
+    execute = routine.execute
+    monkeypatch.setattr(routine, "target_session", lambda: target)
+    monkeypatch.setattr(routine, "execute", lambda date: execute(date, path))
+    monkeypatch.setattr(routine, "update_market_data", lambda date: step("update"))
+    monkeypatch.setattr(routine, "commit_and_push", lambda date: step("push"))
+    monkeypatch.setattr(routine, "send_briefing", lambda: pytest.fail("Kakao"))
+    monkeypatch.setattr(routine, "notify_failure_once", lambda date: pytest.fail("Kakao"))
+    if failure:
+        with pytest.raises(RuntimeError, match=failure):
+            routine.main()
+    else:
+        assert routine.main() == 0
+    state = routine.load_state(path)
+    assert calls == (["update"] if failure == "update" else ["update", "push"])
+    assert state.get("failed_stage") == failure
+    assert state["data_ready"] == (failure != "update")
+    assert state["pushed"] == (failure is None)
+    assert not state["briefing_sent"] and not state["failure_notified"]
 
 
 def test_market_update_retries_a_failed_full_refresh(monkeypatch):

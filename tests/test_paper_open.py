@@ -98,6 +98,7 @@ def test_no_rebalance_on_drift():
 
 
 def test_trade_window_and_once_only_notification(monkeypatch, tmp_path):
+    monkeypatch.setattr(runner, "KAKAO_ENABLED", True)
     sent = []
     monkeypatch.setattr(runner, "notify", lambda root, message: sent.append(message))
     monkeypatch.setattr(runner, "run", lambda *a: paper.Result((), D(0), "목표 유지"))
@@ -111,6 +112,7 @@ def test_trade_window_and_once_only_notification(monkeypatch, tmp_path):
 
 
 def test_late_start_no_catch_up(monkeypatch, tmp_path):
+    monkeypatch.setattr(runner, "KAKAO_ENABLED", True)
     sent = []
     monkeypatch.setattr(runner, "notify", lambda root, message: sent.append(message))
     monkeypatch.setattr(runner, "run", lambda *a: pytest.fail("late execution"))
@@ -122,6 +124,7 @@ def test_late_start_no_catch_up(monkeypatch, tmp_path):
 
 
 def test_paper_memo_only_to_self_and_check_result(monkeypatch):
+    monkeypatch.setattr(runner, "KAKAO_ENABLED", True)
     monkeypatch.setattr(runner, "kakao_token", lambda root: "test")
     def post(url, **kwargs):
         assert url == "https://kapi.kakao.com/v2/api/talk/memo/default/send"

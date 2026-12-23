@@ -86,7 +86,9 @@ def test_stop_saves_stage_and_public_reason_only(tmp_path, monkeypatch, error):
     messages = []
     monkeypatch.setattr(runner, "now", lambda: MARKET.opening)
     monkeypatch.setattr(runner, "run", abort)
-    monkeypatch.setattr(runner, "notify", lambda root, message: messages.append(message))
+    (tmp_path / "dot-open").touch()
+    monkeypatch.setattr(runner, "notify", lambda *args: pytest.fail("Kakao"))
+    monkeypatch.setattr(runner, "share_open", lambda state, day, message: messages.append(message))
     monkeypatch.setattr(runner.subprocess, "Popen", lambda *a: SimpleNamespace(
         terminate=lambda: None, wait=lambda timeout: None))
     runner.main(tmp_path, tmp_path)
@@ -94,7 +96,7 @@ def test_stop_saves_stage_and_public_reason_only(tmp_path, monkeypatch, error):
     assert "preflight" in reason and "internal details" not in reason
     assert ("신호 변경" if isinstance(error, paper.Stop) else "연결 확인") in reason
     assert messages[0].splitlines()[-1] in reason
-    assert "stopped-sent" in (tmp_path / "2026-12-23.status").read_text()
+    assert "stopped-dot-ready" in (tmp_path / "2026-12-23.status").read_text()
 
 
 def test_cash_classification_uses_first_open_after_signal(inputs, monkeypatch):

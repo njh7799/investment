@@ -1,4 +1,6 @@
-# 카카오톡 일일 브리핑
+# 카카오톡 일일 브리핑 (백업)
+
+현재는 [Dot 전용](dot-alerts.md)이다. `scripts/send_daily_briefing.py`의 `KAKAO_ENABLED = False`가 자동·수동 발송을 차단한다. 인증 정보만으로 활성화되지 않는다. 아래는 비활성화 이전 절차다.
 
 한국시간 화요일부터 토요일까지 오전 8시에 실행되는 로컬 일일 루틴이 최신 정산 거래일까지 IXIC·QQQ·TQQQ·SPY를 갱신한 뒤 카카오톡 `나와의 채팅`으로 시장 및 VO 브리핑을 전송하고 변경된 네 시장 CSV를 원격 저장소에 푸시한다. 토스증권은 등록된 공인 IP만 허용하므로 동적 IP를 사용하는 GitHub 호스티드 러너에서는 시장 데이터와 브리핑 루틴을 실행하지 않는다.
 
@@ -93,7 +95,7 @@ python scripts/send_daily_briefing.py --dry-run
 python scripts/send_daily_briefing.py
 ```
 
-시장 데이터 갱신, 브리핑과 원격 동기화를 한 번에 실행한다.
+현재는 시장 데이터 갱신과 원격 동기화만 실행한다.
 
 ```bash
 .venv/bin/python scripts/run_daily_routine.py

@@ -32,6 +32,7 @@ from scripts.render_briefing_card import render_briefing_card
 
 
 SYMBOLS = ("IXIC", "QQQ", "TQQQ", "SPY")
+KAKAO_ENABLED = False  # Backup only. Existing credentials do not opt in.
 KAKAO_TOKEN_URL = "https://kauth.kakao.com/oauth/token"
 KAKAO_MEMO_URL = "https://kapi.kakao.com/v2/api/talk/memo/default/send"
 KAKAO_IMAGE_UPLOAD_URL = "https://kapi.kakao.com/v2/api/talk/message/image/upload"
@@ -419,6 +420,8 @@ def send_to_kakao(
     briefing: Briefing,
     image_url: str,
 ) -> None:
+    if not KAKAO_ENABLED:
+        raise RuntimeError("Kakao delivery disabled")
     detail_link = {"web_url": VO_DETAIL_URL, "mobile_web_url": VO_DETAIL_URL}
     template = {
         "object_type": "feed",
@@ -441,6 +444,8 @@ def send_to_kakao(
 
 
 def send_text_to_kakao(access_token: str, message: str, link_url: str) -> None:
+    if not KAKAO_ENABLED:
+        raise RuntimeError("Kakao delivery disabled")
     template = {
         "object_type": "text",
         "text": message,
@@ -496,6 +501,8 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
+    if not args.dry_run and not KAKAO_ENABLED:
+        raise SystemExit("Kakao delivery disabled; use --dry-run for a preview")
     frames = load_prices()
     briefing = build_briefing(frames)
     if args.dry_run:

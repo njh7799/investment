@@ -81,11 +81,14 @@ def test_no_alerts_on_holiday_and_missing_open_report(monkeypatch, tmp_path, cap
 
 
 @pytest.mark.parametrize("stopped", [False, True])
-@pytest.mark.parametrize("kakao_failure", [False, True])
+@pytest.mark.parametrize("kakao_failure", [None, False, True])
 def test_one_simulation_kakao_first_then_dot_no_body_on_disk(
     monkeypatch, capsys, stopped, kakao_failure,
 ):
+    if kakao_failure is not None:
+        monkeypatch.setattr(runner, "KAKAO_ENABLED", True)
     sent = []
+    shared = []
     workers = []
 
     def notify(root, message):
@@ -94,7 +97,8 @@ def test_one_simulation_kakao_first_then_dot_no_body_on_disk(
             raise TimeoutError
 
     def share(state, day, message):
-        assert sent == [message]
+        shared.append(message)
+        assert sent == ([] if kakao_failure is None else [message])
         workers.append(dot.share_open(state, day, message))
 
     monkeypatch.setattr(runner, "now", lambda: OPEN)
@@ -119,15 +123,17 @@ def test_one_simulation_kakao_first_then_dot_no_body_on_disk(
         else:
             runner.main(state, state)
         status = "delivery-unknown" if kakao_failure else "stopped-sent" if stopped else "sent"
+        if kakao_failure is None:
+            status = "stopped-dot-ready" if stopped else "dot-ready"
         assert (state / "2026-12-22.status").read_text().split()[-1] == status
         assert dot.read_open(state, 5) == 0
         workers[0].join(timeout=5)
         assert not workers[0].is_alive()
-        assert len(sent) == 1 and ("중단" in sent[0]) == stopped
-        assert capsys.readouterr().out == f"DOT_MESSAGE\n{sent[0]}\n"
+        assert len(shared) == 1 and ("중단" in shared[0]) == stopped
+        assert capsys.readouterr().out == f"DOT_MESSAGE\n{shared[0]}\n"
         assert all("실주문 없음" not in f.read_text() for f in state.iterdir())
         runner.main(state, state)
-        assert len(sent) == len(workers) == 1
+        assert len(shared) == len(workers) == 1
         assert dot.read_open(state, 1) == 0
         assert capsys.readouterr().out == "DOT_SKIP\n"
 
@@ -159,6 +165,7 @@ def test_open_reader_waits_for_slow_kakao_or_late_stop(monkeypatch, capsys, dela
 
 
 def test_dot_unavailable_preserves_kakao_status(monkeypatch, tmp_path):
+    monkeypatch.setattr(runner, "KAKAO_ENABLED", True)
     (tmp_path / "dot-open").touch()
     monkeypatch.setattr(runner, "now", lambda: OPEN + timedelta(minutes=14))
     monkeypatch.setattr(runner, "run", lambda *args: pytest.fail("late simulation"))
@@ -182,3 +189,21 @@ def test_readers_test_mode_never_runs_live_commands(tmp_path, monkeypatch):
         output = subprocess.check_output([tmp_path / name, "--test"], text=True)
         assert output == f"DOT_MESSAGE\n🔔 투자 알림 수신 테스트 · {name} · 실주문 없음\n"
         assert subprocess.run([tmp_path / name, "--typo"]).returncode == 2
+
+
+def test_dot_only_failures_do_not_wait_for_kakao(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(dot, "now", lambda: CLOSE)
+    monkeypatch.setattr(dot, "time", SimpleNamespace(sleep=lambda _: pytest.fail("wait")))
+    state = tmp_path / ".daily-routine-state.json"
+    progress = {"market_date": "2026-12-22", "data_ready": False, "failed_stage": "update"}
+    state.write_text(json.dumps(progress))
+    assert dot.daily(tmp_path) == 1
+    assert "확인 실패" in capsys.readouterr().out
+    progress.update(data_ready=True, failed_stage="push")
+    state.write_text(json.dumps(progress))
+    frames = {s: pd.DataFrame(index=[pd.Timestamp("2026-12-22")]) for s in briefing.SYMBOLS}
+    monkeypatch.setattr(briefing, "load_prices", lambda root: frames)
+    monkeypatch.setattr(briefing, "build_briefing", lambda data: "마감 결과")
+    monkeypatch.setattr(briefing, "format_briefing", str)
+    assert dot.daily(tmp_path) == 0
+    assert "원격 동기화 실패" in capsys.readouterr().out

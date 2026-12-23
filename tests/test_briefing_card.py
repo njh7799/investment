@@ -271,6 +271,7 @@ def test_kakao_upload_uses_app_key_and_returns_temporary_image_url(
 
 
 def test_kakao_message_uses_feed_template_with_card(monkeypatch):
+    monkeypatch.setattr("scripts.send_daily_briefing.KAKAO_ENABLED", True)
     captured = {}
 
     def fake_post(url, **kwargs):
@@ -306,6 +307,7 @@ def test_kakao_message_uses_feed_template_with_card(monkeypatch):
 
 
 def test_kakao_text_message_links_to_repository(monkeypatch):
+    monkeypatch.setattr("scripts.send_daily_briefing.KAKAO_ENABLED", True)
     captured = {}
 
     def fake_post(url, **kwargs):

@@ -19,7 +19,7 @@ from scripts.paper_open import (
     opening_quote, session, signal, simulate, verify_calendar,
 )
 from scripts.toss_api import TossApiError
-from scripts.send_daily_briefing import KAKAO_MEMO_URL, VO_DETAIL_URL, refresh_access_token
+from scripts.send_daily_briefing import KAKAO_ENABLED, KAKAO_MEMO_URL, VO_DETAIL_URL, refresh_access_token
 
 STATE = Path.home() / "Library/Application Support/InvestmentPaper"
 
@@ -36,6 +36,8 @@ def kakao_token(root):
 
 
 def notify(root, message):
+    if not KAKAO_ENABLED:
+        raise Stop("카카오 발송 비활성화")
     for attempt in range(3):
         try:
             token = kakao_token(root)
@@ -107,7 +109,7 @@ def run(root, market, mark):
 
 
 def check(root):
-    """Exercise live read access and Kakao authentication without sending any memo."""
+    """Exercise live read access without sending any memo."""
     market = session(now().date())
     if not market:
         raise Stop("휴장일")
@@ -127,6 +129,9 @@ def check(root):
     result = simulate(market, change, wallet, sample)
     if len(result.message(market)) > 200:
         raise Stop("알림 길이 초과")
+    if not KAKAO_ENABLED:
+        print("checked", market.opening.isoformat(), result.note, len(result.fills))
+        return
     token = kakao_token(root)
     auth = requests.get("https://kapi.kakao.com/v1/user/access_token_info",
                         headers={"Authorization": f"Bearer {token}"}, timeout=10)
@@ -188,7 +193,7 @@ def main(root, state=STATE):
         except BlockingIOError:
             return
         if status.exists() and status.read_text().split()[-1] in {
-            "sent", "stopped-sent", "sending", "delivery-unknown",
+            "sent", "stopped-sent", "sending", "delivery-unknown", "dot-ready", "stopped-dot-ready",
         }:
             return
         guard = subprocess.Popen(["/usr/bin/caffeinate", "-is", "-w", str(os.getpid())])
@@ -207,8 +212,11 @@ def main(root, state=STATE):
                 # Only Stop carries a fixed public reason. Never log API payloads or tracebacks.
                 reason_file.write_text(f"{now().isoformat(timespec='seconds')} {stage} {reason}\n")
                 message = f"⚠️ {day} 개장 모의 중단 · 실주문 없음\n{reason}"
-            mark("sending")
             try:
+                if not KAKAO_ENABLED:
+                    mark("stopped-dot-ready" if stopped else "dot-ready")
+                    return
+                mark("sending")
                 notify(root, message)
             except Exception:
                 mark("delivery-unknown")

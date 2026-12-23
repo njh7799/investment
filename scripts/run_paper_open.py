@@ -13,6 +13,7 @@ from datetime import timedelta
 from dotenv import dotenv_values, set_key
 import requests
 
+from scripts.dot_alerts import share_open
 from scripts.paper_open import (
     NY, WINDOW, ReadOnlySession, Stop, TossApiClient, account, now, parse_quote,
     opening_quote, session, signal, simulate, verify_calendar,
@@ -204,7 +205,15 @@ def main(root, state=STATE):
             except Exception:
                 mark("delivery-unknown")
                 raise SystemExit(1) from None
-            mark("stopped-sent" if stopped else "sent")
+            else:
+                mark("stopped-sent" if stopped else "sent")
+            finally:
+                if (state / "dot-open").is_file():
+                    try:
+                        share_open(state, day, message)
+                    except (OSError, RuntimeError):
+                        # Reader unavailable. Keep the original Kakao outcome intact.
+                        pass
         finally:
             guard.terminate()
             guard.wait(timeout=5)

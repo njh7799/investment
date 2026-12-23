@@ -173,7 +173,11 @@ def main(root, state=STATE):
     day = market.opening.date().isoformat()
     status = state / f"{day}.status"
 
-    def mark(stage):
+    stage = "start"
+
+    def mark(next_stage):
+        nonlocal stage
+        stage = next_stage
         tmp = status.with_suffix(".tmp")
         tmp.write_text(f"{now().isoformat(timespec='seconds')} {stage}\n")
         tmp.replace(status)
@@ -190,6 +194,8 @@ def main(root, state=STATE):
         guard = subprocess.Popen(["/usr/bin/caffeinate", "-is", "-w", str(os.getpid())])
         try:
             stopped = False
+            reason_file = state / f"{day}.reason"
+            reason_file.unlink(missing_ok=True)
             try:
                 if current >= market.opening + WINDOW:
                     raise Stop("개장 1분 경과")
@@ -198,6 +204,8 @@ def main(root, state=STATE):
             except Exception as error:
                 stopped = True
                 reason = str(error) if isinstance(error, Stop) else "계좌·시세·연결 확인 필요"
+                # Only Stop carries a fixed public reason. Never log API payloads or tracebacks.
+                reason_file.write_text(f"{now().isoformat(timespec='seconds')} {stage} {reason}\n")
                 message = f"⚠️ {day} 개장 모의 중단 · 실주문 없음\n{reason}"
             mark("sending")
             try:

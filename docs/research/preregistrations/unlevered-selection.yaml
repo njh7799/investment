@@ -1,0 +1,16 @@
+id: unlevered-selection
+status: registered
+discovered_at: 2026-12-24
+blindness: "후속 탐색. unlevered-toss 중 업종 외 결과 열람 후 자체 설계. 미관측 검증 아님."
+source: "unlevered-toss 설정 재사용. 원전 전략 복제 주장 없음."
+data: "토스 QQQ 및 SPY 각각. 1999-03-10부터 신호·가상 운용, 2005년 마지막 거래일 종가 신호→2006년 첫 시가부터 공통 비교."
+universe:
+  members: [hold, cash75, faber10, absolute12, votes, vol63-15, variance, near20, green, range, band, pullback]
+  membership: "월 단위로 표현할 수 있는 서로 다른 규칙 및 단순 비교군. 편의 선택 영향 인정."
+candidates:
+  - "각 개별 멤버 목표를 월말마다 복원. 마지막 비결측 목표 유지, 준비 전 0."
+  - "pool: 모든 멤버 비중 단순 평균. median: 중앙값."
+  - "leader1, leader3: 매년 12월말 직전 5년(당해 포함 1월~12월)의 비용 후 가상 CAGR 상위 1,3개 비중 평균."
+  - "balanced1, balanced3: 같은 기간 CAGR과 MDD(덜 음수 우위) 두 순위 합 최저 1,3개 비중 평균. 동률은 목록 순."
+execution: "모든 모델은 비용별로 가상 거래도 해당 비용 적용. 연말 종가까지 체결·평가된 값으로 선정, 해당 종가 신호부터 12개월간 멤버 고정. 다음 시가 실행, 나머지 현금. unlevered-toss와 비용·체결 동일."
+evaluation: "성장·방어 공동. hold 및 pool 대비 전체·연도·고정(2007/13/19)·위기·5/10년 롤링·비용. 기존 screen은 hold 기준 보조 진단. 미관측 검증 전 연구 기록만."

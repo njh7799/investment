@@ -24,7 +24,7 @@ export function markdown(body:string,source='docs/research/model-census.md') {
   let resolved=path.posix.normalize(path.posix.join(path.posix.dirname(source),raw));
   if(resolved.endsWith('/'))resolved+='README.md';
   let dest=resolved.endsWith('.md')?docUrl(resolved):url('downloads/'+resolved);
-  if(!/\.(md|csv|json|yaml|png)$/.test(resolved))dest=docUrl(resolved+'/README.md');
+  if(!/\.(md|csv|csv\.gz|json|yaml|png)$/.test(resolved))dest=docUrl(resolved+'/README.md');
   return `${key}="${dest}${anchor?'#'+anchor:''}"`;
  });
 }

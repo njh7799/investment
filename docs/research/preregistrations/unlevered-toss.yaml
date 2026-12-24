@@ -1,0 +1,106 @@
+id: unlevered-toss
+status: registered
+discovered_at: 2026-12-24
+blindness: partial
+discovery_agent_context: isolated
+existing_research_seen: false
+information_leaks: ["원전의 예시·표와 초록에서 성과 일부 노출. 후보 선정에 성과 미사용."]
+verification:
+  source_reviewer: independent isolated verification agent
+  source_review_complete: true
+  implementation_tests: [warmup, equality, state, prefix, next_open, fees, windows, calendar, OHLC]
+data:
+  source: "Toss adjusted=true USD 1d, 현금배당 제외. QQQ·SPY 기존 토스 원본, 나머지는 별도 저속 조회."
+  core: "QQQ(Q), SPY(S), 1999-03-10 ~ 2026-12-23"
+  sector: "Q, S, XLP, XLV, XLE 공통 거래일"
+  diversifiers: "Q, S, GLD, TLT 공통 거래일"
+  gaps: "누락·오류가 있는 자산군은 보간 없이 보류. 다른 군은 독립 진행."
+execution:
+  timing: "그룹 첫날부터 동일하게 계산. 종가 판단 후 다음 거래일 시가. 마지막 신호 미체결. 장중 주문 없음."
+  costs: "양방향 각 0.001, 슬리피지·세금·현금수익률 0. 소수 수량. 차입·공매도 없음. 초기 전액 현금."
+  conventions: |
+    C/H/L/O는 당일 종/고/저/시. m은 완결된 거래 월말, 첫 부분월의 월말도 포함.
+    명시 없으면 월말마다 수수료 차감 후 목표 비중으로 복원. 나머지 현금. 일간 이진 신호는 상태 변경시에만 매매.
+    매수 조건이 거짓이면 현금(보유 유지가 명시된 경우 제외). 준비 전 현금. 수익률은 단순 가격수익률.
+    일봉 변동성은 표본 표준편차 × sqrt(252). 동률 순위는 위 자산 나열 순서. 0 변동성 목표는 100%.
+benchmarks:
+  single: "개별 Q 또는 S 단순보유. 보조로 동일 자산 50%, 75% 월 복원."
+  pair: "Q/S 월 동일가중"
+  sector: "5종 월 동일가중"
+  diversifiers: "4종 월 동일가중. 단독 Q도 공통 구간에 병기."
+  purpose: "성장형은 CAGR, 방어형은 MDD. 두 지표와 회복을 동시 보고. 첫날 종가 신호로 시작."
+candidates:
+  - name: faber
+    source: "Meb Faber, A Quantitative Approach to Tactical Asset Allocation, https://mebfaber.com/2013/06/07/qtaa-paper-update-manage-your-risk-4/"
+    rule: "Q와 S 각각, 10m SMA 포함 현재 월말. C>평균 100%, <평균 현금, 같으면 유지. 방어. 8/12m 별도 민감도."
+    differences: "총수익·단기채·월말 종가 체결 대체. 이하 모든 원전도 공통 비용·시점·ETF 가격 적용."
+  - name: tps
+    source: "Larry Connors, How to Properly Test Your Strategies, https://tradingmarkets.com/recent/how_to_properly_test_your_strategies-639264"
+    rule: |
+      S 및 Q 대체. 일간 200일 SMA 초과에서만 매수. Wilder RSI2(최초 두 변동 평균, 양쪽 0은 50)<25 이틀 연속이면
+      10%, 이후 직전 매수 시가보다 낮은 C마다 목표 30/60/100%, 하루 한 단계. SMA 미만 발생시 해당 보유 중 증액 영구 중지.
+      RSI>70 전량청산 우선. 방어·단기 반전. 종가 매수 및 증액 단위 대체.
+  - name: golden
+    source: "Ken Calhoun, GoldenCrossBreakouts, https://toslc.thinkorswim.com/center/reference/Tech-Indicators/strategies/E-K/GoldenCrossBreakouts.html"
+    rule: "Q/S 각각 성장. 일간 SMA50이 200을 상향교차(전일 ≤, 오늘 >)하면 매수. C가 50 하향교차(≥, <) 청산 우선. 그 외 유지. 201일부터."
+  - name: supertrend
+    source: "TradingView https://www.tradingview.com/support/solutions/43000645068-supertrend-strategy/ https://www.tradingview.com/support/solutions/43000634738-supertrend/"
+    rule: |
+      Q/S 각각 일간 방어. TR=max(H-L,abs(H-C전),abs(L-C전)), 첫날 H-L. 최초 10일 평균 후 Wilder ATR10.
+      기본 U,D=(H+L)/2 ±3ATR. 첫 유효일 하락으로 시작, 밴드는 기본값. 이후 C전>U전이면 기본U, 아니면 min(기본U,U전).
+      C전<D전이면 기본D, 아니면 max(기본D,D전). 이전 선이 U전이면 C>U여야 상승, 아니면 C<D여야 하락.
+      상승 선 D, 하락 선 U. 상승만 매수, 숏은 현금.
+  - name: variance
+    source: "Moreira & Muir, Volatility-Managed Portfolios, https://amoreira2.github.io/alan-moreira.github.io/VolPortfolios_published.pdf"
+    rule: "Q/S 각각 방어. 월중 일별 수익률 평균 제거 제곱합 V로 min(1, 0.15²/12/V). 첫 완전월부터. 전체표본 보정상수 대신 고정 예산, 차입 제거."
+  - name: absolute
+    source: "Moskowitz, Ooi & Pedersen, Time Series Momentum, https://fairmodel.econ.yale.edu/ec439/mosk.pdf"
+    rule: "Q/S 각각 방어. 13번째 월말부터 12m 수익률>0이면 100%, 나머지 현금. 선물·숏·변동성 스케일 제거. 3/6/9m는 별도 민감도."
+  - name: gem
+    source: "Gary Antonacci, https://www.optimalmomentum.com/faq/ https://www.optimalmomentum.com/common-misconceptions-about-momentum/"
+    rule: "Q/S 성장. S 12m 수익률>0일 때만 둘 중 12m 우위(동률 S)에 100%. 해외주식→Q, 채권→현금. 국제분산 검증 불가."
+  - name: winter
+    source: "Bouman & Jacobsen, The Halloween Indicator, https://www.thomas-renault.com/python/Bouman2002.pdf"
+    rule: "Q/S 각각 방어. 10월말 매수 4월말 매도, 첫 신호일은 당시 계절에 맞게 초기화. 여름 무위험자산→현금."
+  - name: channel
+    source: "Murphy on Donchian, https://articles.stockcharts.com/article/members-analysis-20090519-3/"
+    rule: "Q/S 각각 성장. 21일째부터 H≥직전 20일 H 최고면 진입, L≤직전 20일 L 최저면 청산 우선. 그 외 유지. 장중 접촉을 종가에 확인, 숏→현금. 55/100일도 별도."
+  - name: risk-control
+    source: "S&P SPXAV10P https://www.spglobal.com/spdji/en/documents/additional-material/sp-risk-control-indices-parameters.pdf https://www.spglobal.com/spdji/en/documents/methodologies/methodology-index-math.pdf"
+    rule: "S 및 Q 대체. 방어. t-1 종가까지 20/40일 로그수익률 제곱평균×252 제곱근 중 큰 값 v. t종가 min(1,0.10/v), t+1 시가 매일 복원. 42일 준비, 지수 종가·LIBOR/SOFR 대체."
+  - name: single-lab
+    source: "이번 탐색 설계. Q/S 각각. 명시 없으면 방어형."
+    rule: |
+      (1) 일간 C>SMA100/150/200/250. 월말 C>SMA200일. 월말 SMA50>200일. 월말 C>SMA200일 ±2% 밴드(상단 초과 매수, 하단 미만 현금, 사이 유지).
+      (2) 월말 3/6/9/12m 양수 비율, 각각 그 비율 그대로 또는 3개 이상일 때만 100%.
+      (3) 월말 21/63/126일 변동성에 연 10/15/20% 목표 각 조합 min(목표/변동성,1).
+      (4) 월말 하방변동성 sqrt(252×최근63일 min(r,0)² 평균)에 10% 목표.
+      (5) 월말 최근 63일 고저폭 변동성 sqrt(252×mean(log(H/L)²)/(4 log(2)))에 15% 목표.
+      (6) 월말 C가 최근 252일(당일 포함) 최고 종가에서 d=10/20/30% 이내면 보유. 별도로 10/20/30% 하락마다 1/3씩 감축, 또는 반대로 1/3부터 10/20% 하락마다 1/3씩 증액(성장).
+      (7) 월말 10m 평균 위면 1, 아니면 0.25/0.5 두 가지. 별도로 10m 평균 초과시에만 63일 15% 목표.
+      (8) 월말 최근 126일 중 양봉(C>O)이 절반 초과면 매수. 별도로 126일 야간 갭 로그합>0, 장중 로그합>0. 성장.
+      (9) 첫날부터 월말마다 1/6 또는 1/12씩 목표 증가, 100% 도달 뒤 계속 보유(거치자금 분할 진입).
+      (10) 월말 12m 수익률에서 가장 최근 1m을 제외한 11m 수익률>0 매수. 별도 12m 양수이고 1m 음수면 100%, 양수·보합이면 50%, 12m 비양수면 0.
+  - name: group-lab
+    source: "이번 탐색 설계. pair, sector, diversifiers 각각."
+    rule: |
+      (1) 3/6/12m 수익률로 상위 1,2종 동일가중(성장), 각 선택분이 0 이하면 그 몫 현금(방어)도 별도. 전체선택과 중복인 pair 상위2 무조건은 제외.
+      (2) 자산별 10m SMA 초과 몫만 동일가중 유지, 남은 현금. 별도로 통과 자산에 전액 균등, 전무하면 현금.
+      (3) 63/252일 변동성 역수 정규화(0은 1e-12 하한), 별도로 126일 공분산 최소분산(롱온리, 총합1).
+      (4) 6m 수익률/126일 변동성 최대 한 종목(성장). 별도로 최근 126일 평균 타 자산 상관 최저 종목 50%와 Q 50%(Q 제외 후보).
+      (5) 절반 초과가 10m 평균 상회시 Q, 아니면 현금. 별도로 10m 평균 상회 자산 비율만큼 Q.
+      (6) Q가 10m 평균 상회시 Q, 아니면 S(pair), XLP·XLV 반반(sector), GLD·TLT 반반(diversifiers). 별도로 방어측도 각자 평균 초과시만 보유(나머지 현금).
+      (7) Q 60/80%와 위 방어측 나머지 월 복원. 추가로 diversifiers는 Q:GLD 50:50/70:30/80:20/90:10, Q:TLT 동일 조합, Q/GLD/TLT 균등.
+      목적은 성장 명시 외 방어. 최소분산은 실현 가능 부분집합의 최소분산 해 중 분산 최저.
+evaluation:
+  fixed_periods: ["전체", "2001~06", "2007~12", "2013~18", "2019~끝", "2006~끝", "최근10년", "달력연도별"]
+  rolling_windows_years: [5, 10]
+  rolling_rule: "매월 초 시작 완결 달력 구간. 전체 경로의 직전 종가부터 연속 평가. 부분 시작 고정기는 제외."
+  stress_periods: ["20000310~20021009", "20071009~20090309", "20200219~20200323", "2022", "20200324~20201231", "2023"]
+  fee_sensitivity: [0.001, 0.002, 0.005]
+  robustness: "전체 수수료별, 기본은 모든 창. 2006년 이후 동일기간 보조. 2001/07/13/19 주요 구간·롤링 중앙/최악·스트레스와 거래 빈도 비교."
+  promotion_roles: [independent_strategy, research_record]
+  screen: |
+    탐색용, 자동 승격 없음. 전체 CAGR≥비교군, MDD 개선, 최장 수중기간 이하, 연 20회 이하, 0.2% CAGR≥비교군,
+    주요 고정 2개 이상 및 5·10년 각각 CAGR 중앙값과 최악 개선, 방어형은 MDD도 해당 조건.
+    이후 스트레스 MDD·인접 설정·자료 한계 별도 검토. 별도 미관측 검증 전 운용 변경 없음.

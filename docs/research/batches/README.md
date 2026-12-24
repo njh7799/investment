@@ -20,3 +20,4 @@
 | [14차](14-vo-consecutive-up.md) | QQQ·TQQQ 연속 상승·누적수익과 실제 매수가 손절 VO 재진입 |
 | [15차](15-vo-v-recovery-controls.md) | 구간당 1회·쿨다운·한시 참여·추적손절·단계 진입 V자 반등 제어 |
 | [17차](17-fixed-weight-leveraged-allocation.md) | TQQQ·QQQ·현금 고정비중과 달력·이탈밴드 리밸런싱 주기 |
+| [18차](18-unlevered-toss.md) | 토스 7종 비레버리지 ETF의 단독 운용, 자산 배분과 과거 성과 기반 선택 |

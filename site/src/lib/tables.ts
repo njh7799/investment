@@ -1,6 +1,6 @@
 import {label,money,pct,periods,defaultPeriod} from './format';
-const titles:Record<string,string>={'period-summary':'고정 기간 성과','rolling-summary':'롤링 기간 성과','stress-summary':'위기 구간 성과','fee-summary':'비용 민감도','annual-summary':'연도별 성과',variants:'전체 변형 규칙','screening-summary':'후보 선별 결과','promotion-audit':'승격 검증',summary:'요약',regimes:'모든 변동성 구간','yearly_returns':'연도별 수익률','cash_equity':'VO 현금 일별 자산','sgov_equity':'VO SGOV 일별 자산'};
-const headers:Record<string,string>={model:'모델',period:'평가 구간',start:'시작일',end:'종료일',start_equity:'초기자산',end_equity:'최종자산',total_return:'총수익률',cagr:'연평균 복리수익률',mdd:'최대 낙폭',trade_count:'리밸런싱 일수',annual_trades:'연평균 리밸런싱',fees:'수수료',longest_time_underwater_days:'최장 미회복 일수',recovery_period_days:'저점 이후 회복 일수',recovery_date:'회복일',mdd_peak:'고점일',mdd_trough:'저점일',drawdown_duration_days:'고점→저점 일수',mdd_time_underwater_days:'최대 낙폭 미회복 일수',fee_rate:'편도 수수료율',window_years:'롤링 연수',median_cagr:'CAGR 중앙값',worst_cagr:'최저 CAGR',worst_mdd:'최악 낙폭',year:'연도',name:'변형 이름',family:'규칙 계열',scenario:'시나리오',longest_underwater_start:'최장 미회복 시작일'};
+const commonTitles:Record<string,string>={'period-summary':'고정 기간 성과','rolling-summary':'롤링 기간 성과','stress-summary':'위기 구간 성과','fee-summary':'비용 민감도','annual-summary':'연도별 성과',variants:'전체 변형 규칙','screening-summary':'후보 선별 결과','promotion-audit':'승격 검증',summary:'요약',regimes:'모든 변동성 구간','yearly_returns':'연도별 수익률','cash_equity':'VO 현금 일별 자산','sgov_equity':'VO SGOV 일별 자산'};
+const commonHeaders:Record<string,string>={model:'모델',period:'평가 구간',start:'시작일',end:'종료일',start_equity:'초기자산',end_equity:'최종자산',total_return:'총수익률',cagr:'연평균 복리수익률',mdd:'최대 낙폭',trade_count:'리밸런싱 일수',annual_trades:'연평균 리밸런싱',fees:'수수료',longest_time_underwater_days:'최장 미회복 일수',recovery_period_days:'저점 이후 회복 일수',recovery_date:'회복일',mdd_peak:'고점일',mdd_trough:'저점일',drawdown_duration_days:'고점→저점 일수',mdd_time_underwater_days:'최대 낙폭 미회복 일수',fee_rate:'편도 수수료율',window_years:'롤링 연수',median_cagr:'CAGR 중앙값',worst_cagr:'최저 CAGR',worst_mdd:'최악 낙폭',year:'연도',name:'변형 이름',family:'규칙 계열',scenario:'시나리오',longest_underwater_start:'최장 미회복 시작일'};
 const coreColumns=['period','model','scenario','start','end','cagr','mdd','longest_time_underwater_days','annual_trades'];
 const esc=(v:any)=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 type Table={name:string;columns:string[];rows:Record<string,any>[]};
@@ -9,10 +9,16 @@ function display(key:string,value:any){
   if(typeof value!=='number')return key==='model'||key==='scenario'?label(value):key==='period'?(periods[value]||value):String(value);
   if(key==='annual_trades')return value.toFixed(2);
   if(/equity|fees/.test(key))return money(value);
-  if(/cagr|mdd$|return|fee_rate|win_rate/.test(key))return pct(value);
+  if(/_(?:cagr|mdd)_win$/.test(key))return String(value);
+  if(/cagr|mdd$|return|fee_rate|win_rate|^(fee|total|cost[25]|exposure)$|_mdd_(mean|median|min)$/.test(key))return pct(value);
   return Number.isInteger(value)?String(value):String(Math.trunc(value*1e8)/1e8);
 }
 document.querySelectorAll<HTMLElement>('[data-tables]').forEach(root=>{
+  const titles={...commonTitles},headers={...commonHeaders};
+  if(root.dataset.tables?.endsWith('/batch-18-tables.json')){
+    Object.assign(titles,{periods:'기간별 성과와 비용',selection:'연말 규칙 선택'});
+    Object.assign(headers,{scope:'자산군',fee:'편도 비용',longest_days:'최장 미회복 일수',total:'누적 수익률',members:'선택 규칙',signal:'선정일'});
+  }
   const query=new URLSearchParams(location.search);
   let initial=true,exact=query.get('model')||'';
   let tables:Table[],table:Table,page=0,sort='',ascending=true;
@@ -25,7 +31,10 @@ document.querySelectorAll<HTMLElement>('[data-tables]').forEach(root=>{
   const next=root.querySelector<HTMLButtonElement>('.next')!;
   function draw(){
     if(!table)return;
-    const columns=columnMode.value==='key'&&table.columns.includes('cagr')&&table.columns.includes('mdd')?coreColumns.filter(c=>table.columns.includes(c)):table.columns;
+    const keys=table.columns.includes('scope')&&table.columns.includes('benchmark')
+      ? ['scope','name','period','fee','start','end','total','cagr','mdd','longest_days','annual_trades']
+      : coreColumns;
+    const columns=columnMode.value==='key'&&table.columns.includes('cagr')&&table.columns.includes('mdd')?keys.filter(c=>table.columns.includes(c)):table.columns;
     const records=table.rows.filter(r=>(!period.value||r.period===period.value)&&(!exact||(r.model||r.scenario)===exact)&&Object.entries(r).map(([k,v])=>String(v)+' '+display(k,v)).join(' ').toLowerCase().includes(search.value.trim().toLowerCase()));
     if(sort)records.sort((a,b)=>{
       if(a[sort]==null)return 1;if(b[sort]==null)return -1;

@@ -79,3 +79,5 @@ TQQQ/QQQ 50:50도 연 1회가 CAGR 14.37%, MDD -96.97%로 가장 나았고 일·
 - 20%p 밴드는 체결이 6회뿐이라 소수 경로 의존성이 크다.
 
 원시 결과는 `results/research/batch-17/`에 있으며 `.venv/bin/python scripts/analyze_fixed_allocation_batch.py --output results/research/batch-17`로 재생성한다.
+
+[18차 연구](18-unlevered-toss.md)에서는 QQQ 50%·75%와 현금의 월말 고정비중을 2026-12-23까지 연장해 비레버리지 단일자산 비교군으로 사용했다.

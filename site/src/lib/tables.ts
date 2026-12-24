@@ -6,7 +6,7 @@ const esc=(v:any)=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt
 type Table={name:string;columns:string[];rows:Record<string,any>[]};
 function display(key:string,value:any){
   if(value==null)return '—';
-  if(typeof value!=='number')return key==='model'||key==='scenario'?label(value):key==='period'?(periods[value]||value):String(value);
+  if(typeof value!=='number')return key==='model'||key==='scenario'?label(value):key==='period'?(value==='full'?'전체':periods[value]||value):String(value);
   if(key==='annual_trades')return value.toFixed(2);
   if(/equity|fees/.test(key))return money(value);
   if(/_(?:cagr|mdd)_win$/.test(key))return String(value);
@@ -18,6 +18,12 @@ document.querySelectorAll<HTMLElement>('[data-tables]').forEach(root=>{
   if(root.dataset.tables?.endsWith('/batch-18-tables.json')){
     Object.assign(titles,{periods:'기간별 성과와 비용',selection:'연말 규칙 선택'});
     Object.assign(headers,{scope:'자산군',fee:'편도 비용',longest_days:'최장 미회복 일수',total:'누적 수익률',members:'선택 규칙',signal:'선정일'});
+  }
+  const lab=/\/batch-(19|20)-tables\.json$/.test(root.dataset.tables||'');
+  const periodNames:Record<string,string>=lab ? {...periods,full:'전체'} : periods;
+  if(lab){
+    Object.assign(titles,{periods:'기간별 성과와 비용',checks:'계열별 검토', 'annual-edge':'연도별 로그수익 차이',diagnostics:'관측 비교',flows:'진입과 인출',sequence:'수익 순서 비교'});
+    Object.assign(headers,{longest_days:'최장 미회복 일수',total:'누적 수익률',benchmark:'비교군',primary:'대표 설정',screen:'재검토 조건 통과',annual_log_edge:'연율 로그수익 차이',experiment:'실험',months:'개월 수',samples:'표본 수',minimum:'최소 잔액',median:'잔액 중앙값',below_one:'초기자금 미달 비율',exhaustion:'소진 비율',win_rate:'기준 초과 비율',cost2_cagr:'편도 0.2% CAGR',cost5_cagr:'편도 0.5% CAGR',recent_cagr:'최근 10년 CAGR'});
   }
   const query=new URLSearchParams(location.search);
   let initial=true,exact=query.get('model')||'';
@@ -33,7 +39,7 @@ document.querySelectorAll<HTMLElement>('[data-tables]').forEach(root=>{
     if(!table)return;
     const keys=table.columns.includes('scope')&&table.columns.includes('benchmark')
       ? ['scope','name','period','fee','start','end','total','cagr','mdd','longest_days','annual_trades']
-      : coreColumns;
+      : lab ? ['model','period','fee_rate','start','end','total','cagr','mdd','longest_days','annual_trades','screen'] : coreColumns;
     const columns=columnMode.value==='key'&&table.columns.includes('cagr')&&table.columns.includes('mdd')?keys.filter(c=>table.columns.includes(c)):table.columns;
     const records=table.rows.filter(r=>(!period.value||r.period===period.value)&&(!exact||(r.model||r.scenario)===exact)&&Object.entries(r).map(([k,v])=>String(v)+' '+display(k,v)).join(' ').toLowerCase().includes(search.value.trim().toLowerCase()));
     if(sort)records.sort((a,b)=>{
@@ -47,15 +53,15 @@ document.querySelectorAll<HTMLElement>('[data-tables]').forEach(root=>{
     root.querySelector<HTMLElement>('.table-empty')!.hidden=records.length>0;
     root.querySelector('.table-description')!.textContent=`${titles[table.name]||table.name} · 원본 CSV 기준. 빈 회복일은 미회복 또는 해당 없음입니다.${exact?' 카드에서 선택한 방법만 표시 중입니다.':''}`;
     const u=new URL(location.href);u.searchParams.set('table',kind.value);period.value?u.searchParams.set('period',period.value):u.searchParams.delete('period');exact?u.searchParams.set('model',exact):u.searchParams.delete('model');search.value?u.searchParams.set('q',search.value):u.searchParams.delete('q');history.replaceState(null,'',u);
-    const selection={start:records[0]?.start,end:records[0]?.end,label:periods[period.value]||period.value};
+    const selection={start:records[0]?.start,end:records[0]?.end,label:periodNames[period.value]||period.value};
     document.documentElement.dataset.resultRange=JSON.stringify(selection);
     window.dispatchEvent(new CustomEvent('result-period-change',{detail:selection}));
   }
   function choose(){
     table=tables.find(t=>t.name===kind.value)!;sort='';page=0;
-    period.innerHTML='<option value="">모든 평가 구간</option>'+[...new Set<string>(table.rows.map(r=>r.period).filter(Boolean))].map(p=>`<option value="${esc(p)}">${esc(periods[p]||p)}</option>`).join('');
+    period.innerHTML='<option value="">모든 평가 구간</option>'+[...new Set<string>(table.rows.map(r=>r.period).filter(Boolean))].map(p=>`<option value="${esc(p)}">${esc(periodNames[p]||p)}</option>`).join('');
     const available=new Set(table.rows.map(r=>r.period));
-    period.value=initial&&available.has(query.get('period'))?query.get('period')!:defaultPeriod(available);
+    period.value=initial&&available.has(query.get('period'))?query.get('period')!:lab&&available.has('full')?'full':defaultPeriod(available);
     if(initial)search.value=query.get('q')||'';initial=false;
     root.querySelector<HTMLElement>('.period-filter-label')!.hidden=!table.columns.includes('period');
     sorter.innerHTML='<option value="">원본 순서</option>'+table.columns.map(c=>`<option value="${esc(c)}">${esc(headers[c]||c)}</option>`).join('');

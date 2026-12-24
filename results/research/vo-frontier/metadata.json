@@ -1,0 +1,20 @@
+{
+  "generated_through": "2026-12-23",
+  "inputs": {
+    "QQQ": "1faa7d134acc83dad71f69534ef4dd9744046e6ac14013a9e2d30a3bf1684782",
+    "TQQQ": "2d09bb79064a74725668ee4f7235790a220e7221624426430e6f6cbd83e285bc"
+  },
+  "source": {
+    "backtests/core.py": "ab5be3fcb965646a0f8a899faa12535ed2f23213376f125699fc1903381eb3cf",
+    "backtests/models.py": "55e2b99c3be5d5152c5b88c9cbed4cf965846f11f460d7fb8d298db01acf6ced",
+    "backtests/unlevered/engine.py": "96b257ee6ca2e3be637b9cc589c7765d63b5a0f020d6967f0ad7bb1339473103",
+    "backtests/us_lab/common.py": "4686def8155a1bae0d31760ebdb381087f422a7988b9a819ebe42e12dbbd569f",
+    "backtests/us_lab/frontier.py": "8c29359b12a74c9e74beb63b59436a9fb1c4d542b3fc537484183849c2a58b09",
+    "backtests/vo_consecutive.py": "8ce0ac6ea1d329d1c823e8851b39c821a8663e45307f957bef6b8771d21cc55c",
+    "backtests/vo_frontier.py": "09552dd313ad4353cb8a11a62319818f2a00cc2babecbfe8eaf4b06e31ae67c2",
+    "backtests/vo_v_recovery.py": "c84d05034e3e8eb60a8d44b72655051b43c07e2f720d0aa9e57c45caea811bff",
+    "docs/research/preregistrations/vo-frontier-evaluation.yaml": "69e49afb3f58c50e7e1848ee4baf535fbb5148b2199ea419e26562f4e64ecbbb",
+    "docs/research/preregistrations/vo-frontier.yaml": "ec68d5754490a81e8f37d8c212417672d895791c49cc41abeba1907bd036041e",
+    "scripts/update_market_data.py": "6060a1c4e81d0b1190b27afc28cfcc2a1baac25d9e07f56e47e64fa32fb5e08e"
+  }
+}

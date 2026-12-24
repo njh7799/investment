@@ -1,0 +1,53 @@
+id: vo-frontier
+status: registered
+discovered_at: 2026-12-25
+blindness: "18차 결과와 VO 규칙을 본 뒤 자체 설계한 탐색. 독립 표본이나 공개 전략 재현으로 해석하지 않는다."
+source: "docs/research/batches/18-unlevered-toss.md 및 docs/strategies/volatility-allocation/README.md"
+data: "1999-03-10~2026-12-23. QQQ 일봉으로 신호, 합성 포함 TQQQ 정수 거래, 잔액 무이자 현금. SGOV 제외."
+execution: |
+  종가에서 최종 목표가 변경될 때만 다음 거래일 시가에 조정한다. 마지막 미체결 유지.
+  첫 종가에서 모두 100%로 결정하고 다음 시가에 진입한다. 편도 0.1%, 슬리피지·세금 0, 가격수익.
+  B는 매일 build_active_vo_weights가 주는 vo 또는 active(VO와 5/20) 목표다.
+  active는 자체 직전 목표보다 늘어날 때만 추가 진입을 예약하고 다음 시가를 기준가로 삼는다.
+  실제 정수 순매수와 차이가 날 수 있다. 변형에서도 이 독립 신호의 시가와 시도 이력을 유지한다.
+  최종 비중이 제한돼 주문이 없어도 가상의 진입·손절이 발생할 수 있으며 제한 해제 때 새 돌파 없이
+  추가 비중이 반영될 수 있다. 최종 계좌의 체결가로 손절하는 운용 addon과 구분한다.
+signals: |
+  QQQ 종가 C, 시가 O. r은 전일 종가 대비 단순수익률. 별도 표시 없는 지표는 완결된 거래월의
+  마지막 거래일 종가에서 갱신해 다음 월말 직전까지 유지한다. 당일 포함, 모든 창은 거래일 기준.
+  H(d) = C / 최근 252일 최고 종가 >= (100-d)/100. G(n) = 최근 n일 중 C>O인 날이 절반 초과.
+  V(n) = 최근 n개 r의 표본표준편차 × sqrt(252). W(n) = min(1, 0.20 / V(n)).
+  I(p) = min(1, (p/100)^2 / 12 / 해당 월 r의 평균 제거 제곱합). 첫 불완전월 제외, 0 위험이면 전액.
+  T(n) = V(n)이 20% 이하 1, 20% 초과 30% 이하 0.5, 30% 초과 0.
+  각 계열에서 필요한 지표가 모두 준비되기 전에는 교체형 1, 나머지 B를 사용한다.
+  기본 d=20, n은 G에 126, V/W/T에 21, p=15. 명시된 한 변수만 변경한다.
+settings:
+  drawdown: [d15, d20, d25]
+  green: [n84, n126, n168]
+  risk: [n14, n21, n28]
+  variance: [p10, p15, p20]
+  participation: [p25, p50, p75]
+  breakout: [n10, n20, n30]
+design: |
+  계열별 세 설정 중 가운데가 대표다. 3개 교체형은 vo 대비, 11개 변형은 vo_와 active_ 각각
+  해당 B 대비, 2개 추가 비중 필터는 active 대비. 총 27계열 × 3 = 81개. 키는 계열__설정.
+  인접값은 민감도이며 결과로 대표를 바꾸지 않는다. 판정·비용·기간은 공통 평가 사전등록을 따른다.
+replacement:
+  monthly_vol: [risk, "W(n)으로 전면 교체"]
+  monthly_var: [variance, "I(p)로 전면 교체"]
+  monthly_steps: [risk, "T(n)으로 전면 교체"]
+both:
+  peak: [drawdown, "H(d)가 거짓이면 0, 참이면 B"]
+  green: [green, "G(n)이 거짓이면 B/2, 참이면 B"]
+  joint: [drawdown, "H(d)와 G(126)이 모두 거짓일 때만 B에서 0.5 차감, 하한 0"]
+  varcap: [variance, "min(B, I(p))"]
+  blend: [risk, "(B + W(n)) / 2"]
+  switch: [drawdown, "H(d)가 거짓일 때만 B 대신 I(15)"]
+  brake: [risk, "V(n)을 매일 계산. 30% 초과인 날만 B를 최대 0.5로 제한"]
+  wait: [drawdown, "H(d)가 거짓이면 min(직전 최종 목표, B)로 증액만 보류. 참이면 즉시 B"]
+  floor: [participation, "H(20), G(126)이 모두 참이면 max(B, p/100), 아니면 B"]
+  relief: [risk, "V(n)을 매일 계산. 직전 n거래일 전의 V(n)보다 낮고 C가 n일 전보다 높으면 min(1, B+0.5), 아니면 B"]
+  breakout: [breakout, "매일 C가 당일 제외 직전 n일 최고 종가를 초과하면 min(1, B+0.5)로 증액 상태 시작. 직전 n일 최저 종가 미만이면 해제. 그 사이 상태 유지, B=1이면 해제 우선. 미증액 시 B"]
+active_only:
+  active_peakaddon: [drawdown, "H(d)가 거짓인 날만 active 대신 vo"]
+  active_greenaddon: [green, "G(n)이 거짓인 날만 active 대신 vo"]

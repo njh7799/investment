@@ -573,3 +573,13 @@ test('every strategy detail shows recent annual returns and can expand the full 
   await expect(stress.locator('.stress-chart-foot')).toContainText('현재 상태');
  }
 });
+
+test('VO experiments open on the full synthetic period and respect period links',async({page})=>{
+  await page.goto('research/batch-19/?table=periods');
+  await expect(page.locator('.table-period')).toHaveValue('full');
+  await expect(page.locator('.data-table tbody tr').first()).toContainText('1999-03-10');
+  await expect(page.locator('.data-table thead')).toContainText('편도 수수료율');
+  await page.goto('research/batch-19/?table=periods&period=gfc');
+  await expect(page.locator('.table-period')).toHaveValue('gfc');
+  await expect(page.locator('.data-table tbody tr').first()).toContainText('2007-10-09');
+});

@@ -5,6 +5,8 @@
 | 문서 | 역할 |
 | --- | --- |
 | [프로그램 요약](program-summary.md) | 공개 모델 연구의 범위와 전체 결론 |
+| [VO 비중 조정](batches/19-vo-frontier.md) | 27계열에 대한 다중비교와 연도별 기여도 |
+| [미국 시장 탐색](batches/20-us-lab.md) | 목돈과 인출, 발표일, 변동성, 업종 배분 |
 | [비레버리지 ETF 연구](batches/18-unlevered-toss.md) | QQQ와 현금, 주식 순환, 금·장기채 분산, 연말 규칙 선택 |
 | [평가 방법론](methodology.md) | 기간, 지표, 비교군과 판정 기준 |
 | [블라인드 조사 프로토콜](discovery-protocol.md) | 탐색·원전 검증·사전등록·통합의 정보 분리 절차 |

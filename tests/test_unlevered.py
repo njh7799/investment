@@ -188,7 +188,7 @@ def test_endless_price_rally_and_no_sale():
 
 
 def test_yearly_reporting_has_distinct_scopes_and_uses_total():
-    from reporting.build import unlevered_years
+    from reporting.build import archived_years
 
     row = {
         "name": "hold",
@@ -199,7 +199,7 @@ def test_yearly_reporting_has_distinct_scopes_and_uses_total():
         "cagr": 0.25,
         "mdd": -0.1,
     }
-    years = unlevered_years(
+    years = archived_years(
         [{**row, "scope": scope} for scope in ("QQQ", "SPY")] + [{"period": "full"}]
     )
     assert [r["model"] for r in years] == ["QQQ / hold", "SPY / hold"]

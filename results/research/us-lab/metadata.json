@@ -1,0 +1,30 @@
+{
+  "generated_through": "2026-12-23",
+  "inputs": {
+    "SPY": "9795db79d104c2ea8ce4294af7a56dbd8624f6a154a67c6242410a04219652ab",
+    "XLB": "9700231654082ba56a7fd8d4ef7fc5482140840ba82efbeedff854818d148f88",
+    "XLE": "7d3987339668cc2f26b4418d9565c4aa7054ecef04f89b0a7fa16c6b01f55e14",
+    "XLF": "6ddeb03f29ba8f15112a297a78c3a9df5112ea2b51759e8d792bebb23adb083d",
+    "XLI": "cc9622490973d846f0c4e38026a8662cc5dd2967b089faa5dfa065c138e13a0d",
+    "XLK": "8fb2c0536c63444e8500d921e094aef1bdb95a522143be43284438108af6f3c6",
+    "XLP": "2844806e36c2b116892f01ffd5d57222b4291b0c60c0a8d27d01016ce627be57",
+    "XLU": "830e915c8c290bceaf5f4f264e7974716c6aaa569a5c33f8c1939c5af4cf0214",
+    "XLV": "787a2e2760eefc80e526dd07b8a131f3d7863176d827587357ab0c1425644a67",
+    "XLY": "8728439f2722bf7c18648e1834c68eaca30b6243cea3d8c1f7ba34daa0724d27"
+  },
+  "source": {
+    "backtests/unlevered/engine.py": "96b257ee6ca2e3be637b9cc589c7765d63b5a0f020d6967f0ad7bb1339473103",
+    "backtests/us_lab/bls.csv": "57fab0ebed55a759c0aca2f2ae3acdec6b6ae065f8389848fc27a362e8520912",
+    "backtests/us_lab/common.py": "4686def8155a1bae0d31760ebdb381087f422a7988b9a819ebe42e12dbbd569f",
+    "backtests/us_lab/context.csv": "7b312ad492e2bc4a985b482fd6a8d1348f46f1e0192f3339df8f7da30f297513",
+    "backtests/us_lab/flows.py": "3773c3c8a8ed2a894bfb80bf517df2d7397fe5b276718a5c8af9e419d2c5a057",
+    "backtests/us_lab/fomc.csv": "8a9145fa7c471dfbda360f973276f8b7378c373c336d2f4fe3cee09dd9f097e0",
+    "backtests/us_lab/industry.py": "9e5bce97f6286ff67de265c099deed5945a31ce5c9044feec3bb0e8b6f315928",
+    "backtests/us_lab/questions.py": "a3f53ece3861dc9d2d75e4be4b3a4e95768c9bfe144b73488563aca0d4c41a73",
+    "backtests/us_lab/study.py": "6790df3c3e9cc0c89f80f02e75dc57c677f5bda01aab92838c765050ec62e198",
+    "docs/research/preregistrations/us-lab.yaml": "563fd98a4b61633ddf1e50c170b18577f487e41e9f8b1651249199e1f93999e4",
+    "scripts/fetch_unlevered.py": "d5d299ffafc10cc99ca2718fcc7c8c3ff7d7f90a7b64e7b75e56c071b95c5f2c",
+    "scripts/prepare_us_context.py": "19e9ccc0a075c289d53abd55d04198122de8b503434390cba8744d738bf2242b",
+    "scripts/update_market_data.py": "6060a1c4e81d0b1190b27afc28cfcc2a1baac25d9e07f56e47e64fa32fb5e08e"
+  }
+}

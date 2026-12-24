@@ -1,0 +1,24 @@
+{
+  "inputs": {
+    "GLD": "b19a57f696b5b4f784968ea61d200e97d200601c8a7cbe01b6d1dabed701bd25",
+    "QQQ": "1faa7d134acc83dad71f69534ef4dd9744046e6ac14013a9e2d30a3bf1684782",
+    "SPY": "64173d38b7cd494a520d4c3fdf24f06f05284fac03da7a67480d0450cf797197",
+    "TLT": "c83c72cb33a139ed4f19e2431959b1b0d9fdc3d8b4ec8025e7983c3c49437f1d",
+    "XLE": "7d3987339668cc2f26b4418d9565c4aa7054ecef04f89b0a7fa16c6b01f55e14",
+    "XLP": "2844806e36c2b116892f01ffd5d57222b4291b0c60c0a8d27d01016ce627be57",
+    "XLV": "787a2e2760eefc80e526dd07b8a131f3d7863176d827587357ab0c1425644a67"
+  },
+  "source": {
+    "backtests/unlevered/__init__.py": "e517f6028cf49bf0da6e727be7ae31b59ad1e6e855b579507558c414ac3eba92",
+    "backtests/unlevered/engine.py": "96b257ee6ca2e3be637b9cc589c7765d63b5a0f020d6967f0ad7bb1339473103",
+    "backtests/unlevered/run.py": "c9e9dd0a65f7ce1a1a4ca224e258a9c5865a141839512aac8f61ad5fe82ce6bc",
+    "backtests/unlevered/selection.py": "35eca66a246b1eadcab1bcf854be937bd4ed52bb8f17aaa5a19b7407b103ca44",
+    "backtests/unlevered/signals.py": "35dd86ffa7275cfd12c47fc62ab5e3fec391f38f84261dd3b51426d8f279b6e4",
+    "docs/research/preregistrations/unlevered-selection.yaml": "f8a7d345c2cba229fac2355d13d815c0e20e9dc1815a1a4166bfb8792faf836c",
+    "docs/research/preregistrations/unlevered-toss.yaml": "ecd598117d238f8c5430afdc0fd24b4d2f9b6e10f0610e0a71f0553f4ca58570",
+    "scripts/fetch_unlevered.py": "d5d299ffafc10cc99ca2718fcc7c8c3ff7d7f90a7b64e7b75e56c071b95c5f2c",
+    "scripts/toss_api.py": "2bff50dc4e558af450cf8bd7bebab5a8bc18dbd9fc817cd09635b4d120163777",
+    "scripts/update_market_data.py": "6060a1c4e81d0b1190b27afc28cfcc2a1baac25d9e07f56e47e64fa32fb5e08e"
+  },
+  "unavailable": {}
+}

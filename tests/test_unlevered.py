@@ -185,3 +185,72 @@ def test_endless_price_rally_and_no_sale():
     path = simulate(values, values, signals)
     assert path.traded.sum() == 1
     assert path.equity[-1] == pytest.approx(309 / 2 / 1.001)
+
+
+def test_yearly_reporting_has_distinct_scopes_and_uses_total():
+    from reporting.build import unlevered_years
+
+    row = {
+        "name": "hold",
+        "period": "year",
+        "start": "1999-03-10",
+        "end": "1999-12-31",
+        "total": 0.2,
+        "cagr": 0.25,
+        "mdd": -0.1,
+    }
+    years = unlevered_years(
+        [{**row, "scope": scope} for scope in ("QQQ", "SPY")] + [{"period": "full"}]
+    )
+    assert [r["model"] for r in years] == ["QQQ / hold", "SPY / hold"]
+    assert all(r["partial"] and r["total_return"] == 0.2 for r in years)
+
+
+def test_comparison_ties_do_not_change_rank_or_reported_values():
+    from backtests.unlevered.engine import score
+    from backtests.unlevered.selection import rank_rules
+
+    performance = pd.DataFrame(
+        {"cagr": [0.1, 0.1 + 2e-16], "mdd": [-0.2, -0.2 + 2e-16]},
+        index=["first", "second"],
+    )
+    assert score(performance.cagr).nunique() == 1
+    for ranking in rank_rules(performance).values():
+        assert list(ranking) == ["first", "second"]
+    assert performance.cagr.nunique() == 2
+    performance.loc["second", "cagr"] += 1e-8
+    assert rank_rules(performance)["leader"][0] == "second"
+
+
+def test_reject_incomplete_cache_and_check_before_replacing(tmp_path, monkeypatch):
+    from scripts import fetch_unlevered as fetcher
+
+    monkeypatch.setattr(fetcher, "CACHE", tmp_path)
+    monkeypatch.setattr(fetcher, "EXTRA", ("GLD",))
+    monkeypatch.setattr(fetcher.ResearchClient, "from_env", lambda: object())
+    path = tmp_path / "GLD.csv"
+    original = "Date,Open,High,Low,Close\n2026.12.23,1,1,1,1\n"
+    path.write_text(original)
+    gap = pd.read_csv(path, index_col=0, parse_dates=[0])
+    monkeypatch.setattr(fetcher, "download_toss_symbol", lambda *a, **kw: gap)
+    with pytest.raises(ValueError, match="session mismatch"):
+        fetcher.fetch()
+    assert path.read_text() == original and not path.with_suffix(".tmp").exists()
+
+
+def test_missing_asset_does_not_remove_other_panels():
+    from backtests.unlevered.run import panels
+    from scripts.fetch_unlevered import calendar
+
+    cal = calendar()
+    frame = sample(520)[0]
+    frame.index = cal.sessions[: len(frame)]
+    data = {s: frame for s in ("QQQ", "SPY", "GLD", "XLP", "XLV", "XLE")}
+    assert {p[0] for p in panels(data, cal)} == {"QQQ", "SPY", "pair", "sector"}
+    assert {p[0] for p in panels({"SPY": frame}, cal)} == {"SPY"}
+
+
+def test_offsetting_returns_can_have_zero_portfolio_variance():
+    np.testing.assert_allclose(
+        min_variance(np.array([[1.0, -1.0], [-1.0, 1.0]])), [0.5, 0.5]
+    )

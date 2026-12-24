@@ -183,3 +183,11 @@ Merriman의 [공식 Ultimate Buy & Hold 자료](https://www.paulmerriman.com/ult
 | 이탈 밴드 constant-mix | 고정 자산배분 | 매일 확인, TQQQ·QQQ 목표에서 5·10·20%p 이탈 시 전체 복원 | 20%p 일부 영역이 QQQ보다 개선했으나 희소 사건·임계값 민감성으로 미승격 |
 
 Perold·Sharpe의 constant-mix 원리와 ProShares의 레버리지 포지션 리밸런싱 자료를 독립 검증했다. TQQQ/QQQ 또는 TQQQ/현금 50:50을 표준 최적값으로 정한 권위 있는 원전은 없으므로 전체 simplex와 해석 가능한 1/3·1/2·2/3 기준점을 결과 전에 등록했다. 50:50 두 유형은 전체 MDD가 -87%~-97%로 깊었고, 일·주간 거래는 연간보다 수익·손실·회복과 비용이 모두 불리했다. 정확한 결과는 [17차 배치 보고서](batches/17-fixed-weight-leveraged-allocation.md)를 따른다.
+
+## 18차 비레버리지 ETF 조사 · 2026-12-24
+
+[신호와 원전](preregistrations/unlevered-toss.yaml) · [선택 실험](preregistrations/unlevered-selection.yaml) · [독립 평가](batches/18-unlevered-toss.md)
+
+- 1·5차 Faber, 이동평균, 12개월 절대모멘텀, Halloween과 신호가 겹친다. 이번에는 QQQ 또는 SPY 자체를 거래했다. 17차의 QQQ·현금 고정비중은 비교군으로만 재사용했다.
+- 1차 Connors와 다른 TPS 분할매수, 20일 양방향 채널의 롱·현금 대체, Calhoun 청산 규칙, Supertrend, SPXAV10P의 ETF 대체를 구분했다. Moreira–Muir는 고정 상수와 100% 상한, GEM은 미국 주식 두 종목과 현금으로 변형해 원전 재현 판정을 바꾸지 않았다.
+- 자체 설계는 고저폭·하방 위험·고점 이탈·양봉 비율·야간과 장중 수익·분할 진입, 업종 순환·최소분산·금과 국채 분산, 전년도까지 5년 순위와 규칙 평균·중앙값을 다뤘다. 비교군과 인접 설정은 별개의 신규 공개 전략으로 집계하지 않는다.

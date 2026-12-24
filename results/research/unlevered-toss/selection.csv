@@ -1,0 +1,505 @@
+scope,fee,signal,name,members
+QQQ,0.001,2005-12-30,leader1,near20
+QQQ,0.001,2005-12-30,leader3,near20 band faber10
+QQQ,0.001,2005-12-30,balanced1,near20
+QQQ,0.001,2005-12-30,balanced3,near20 pullback absolute12
+QQQ,0.001,2006-12-29,leader1,near20
+QQQ,0.001,2006-12-29,leader3,near20 band faber10
+QQQ,0.001,2006-12-29,balanced1,near20
+QQQ,0.001,2006-12-29,balanced3,near20 votes band
+QQQ,0.001,2007-12-31,leader1,hold
+QQQ,0.001,2007-12-31,leader3,hold near20 range
+QQQ,0.001,2007-12-31,balanced1,cash75
+QQQ,0.001,2007-12-31,balanced3,cash75 green hold
+QQQ,0.001,2008-12-31,leader1,green
+QQQ,0.001,2008-12-31,leader3,green variance vol63-15
+QQQ,0.001,2008-12-31,balanced1,variance
+QQQ,0.001,2008-12-31,balanced3,variance green absolute12
+QQQ,0.001,2009-12-31,leader1,green
+QQQ,0.001,2009-12-31,leader3,green range vol63-15
+QQQ,0.001,2009-12-31,balanced1,green
+QQQ,0.001,2009-12-31,balanced3,green votes variance
+QQQ,0.001,2010-12-31,leader1,green
+QQQ,0.001,2010-12-31,leader3,green range variance
+QQQ,0.001,2010-12-31,balanced1,variance
+QQQ,0.001,2010-12-31,balanced3,variance green votes
+QQQ,0.001,2011-12-30,leader1,green
+QQQ,0.001,2011-12-30,leader3,green range vol63-15
+QQQ,0.001,2011-12-30,balanced1,green
+QQQ,0.001,2011-12-30,balanced3,green votes variance
+QQQ,0.001,2012-12-31,leader1,green
+QQQ,0.001,2012-12-31,leader3,green range variance
+QQQ,0.001,2012-12-31,balanced1,absolute12
+QQQ,0.001,2012-12-31,balanced3,absolute12 variance green
+QQQ,0.001,2013-12-31,leader1,hold
+QQQ,0.001,2013-12-31,leader3,hold range green
+QQQ,0.001,2013-12-31,balanced1,cash75
+QQQ,0.001,2013-12-31,balanced3,cash75 range vol63-15
+QQQ,0.001,2014-12-31,leader1,hold
+QQQ,0.001,2014-12-31,leader3,hold absolute12 near20
+QQQ,0.001,2014-12-31,balanced1,hold
+QQQ,0.001,2014-12-31,balanced3,hold absolute12 near20
+QQQ,0.001,2015-12-31,leader1,hold
+QQQ,0.001,2015-12-31,leader3,hold absolute12 near20
+QQQ,0.001,2015-12-31,balanced1,pullback
+QQQ,0.001,2015-12-31,balanced3,pullback hold absolute12
+QQQ,0.001,2016-12-30,leader1,hold
+QQQ,0.001,2016-12-30,leader3,hold near20 range
+QQQ,0.001,2016-12-30,balanced1,hold
+QQQ,0.001,2016-12-30,balanced3,hold near20 vol63-15
+QQQ,0.001,2017-12-29,leader1,hold
+QQQ,0.001,2017-12-29,leader3,hold near20 vol63-15
+QQQ,0.001,2017-12-29,balanced1,hold
+QQQ,0.001,2017-12-29,balanced3,hold near20 vol63-15
+QQQ,0.001,2018-12-31,leader1,hold
+QQQ,0.001,2018-12-31,leader3,hold near20 vol63-15
+QQQ,0.001,2018-12-31,balanced1,vol63-15
+QQQ,0.001,2018-12-31,balanced3,vol63-15 hold variance
+QQQ,0.001,2019-12-31,leader1,hold
+QQQ,0.001,2019-12-31,leader3,hold near20 range
+QQQ,0.001,2019-12-31,balanced1,vol63-15
+QQQ,0.001,2019-12-31,balanced3,vol63-15 hold variance
+QQQ,0.001,2020-12-31,leader1,hold
+QQQ,0.001,2020-12-31,leader3,hold near20 green
+QQQ,0.001,2020-12-31,balanced1,hold
+QQQ,0.001,2020-12-31,balanced3,hold near20 cash75
+QQQ,0.001,2021-12-31,leader1,hold
+QQQ,0.001,2021-12-31,leader3,hold near20 absolute12
+QQQ,0.001,2021-12-31,balanced1,hold
+QQQ,0.001,2021-12-31,balanced3,hold near20 absolute12
+QQQ,0.001,2022-12-30,leader1,near20
+QQQ,0.001,2022-12-30,leader3,near20 faber10 absolute12
+QQQ,0.001,2022-12-30,balanced1,near20
+QQQ,0.001,2022-12-30,balanced3,near20 faber10 absolute12
+QQQ,0.001,2023-12-29,leader1,hold
+QQQ,0.001,2023-12-29,leader3,hold near20 faber10
+QQQ,0.001,2023-12-29,balanced1,near20
+QQQ,0.001,2023-12-29,balanced3,near20 faber10 absolute12
+QQQ,0.001,2024-12-31,leader1,faber10
+QQQ,0.001,2024-12-31,leader3,faber10 hold near20
+QQQ,0.001,2024-12-31,balanced1,faber10
+QQQ,0.001,2024-12-31,balanced3,faber10 near20 absolute12
+QQQ,0.001,2025-12-31,leader1,faber10
+QQQ,0.001,2025-12-31,leader3,faber10 hold near20
+QQQ,0.001,2025-12-31,balanced1,faber10
+QQQ,0.001,2025-12-31,balanced3,faber10 band variance
+QQQ,0.002,2005-12-30,leader1,near20
+QQQ,0.002,2005-12-30,leader3,near20 band faber10
+QQQ,0.002,2005-12-30,balanced1,near20
+QQQ,0.002,2005-12-30,balanced3,near20 pullback absolute12
+QQQ,0.002,2006-12-29,leader1,near20
+QQQ,0.002,2006-12-29,leader3,near20 band faber10
+QQQ,0.002,2006-12-29,balanced1,near20
+QQQ,0.002,2006-12-29,balanced3,near20 votes variance
+QQQ,0.002,2007-12-31,leader1,hold
+QQQ,0.002,2007-12-31,leader3,hold near20 range
+QQQ,0.002,2007-12-31,balanced1,cash75
+QQQ,0.002,2007-12-31,balanced3,cash75 green hold
+QQQ,0.002,2008-12-31,leader1,green
+QQQ,0.002,2008-12-31,leader3,green variance vol63-15
+QQQ,0.002,2008-12-31,balanced1,variance
+QQQ,0.002,2008-12-31,balanced3,variance green absolute12
+QQQ,0.002,2009-12-31,leader1,green
+QQQ,0.002,2009-12-31,leader3,green range vol63-15
+QQQ,0.002,2009-12-31,balanced1,green
+QQQ,0.002,2009-12-31,balanced3,green votes variance
+QQQ,0.002,2010-12-31,leader1,green
+QQQ,0.002,2010-12-31,leader3,green range variance
+QQQ,0.002,2010-12-31,balanced1,variance
+QQQ,0.002,2010-12-31,balanced3,variance green votes
+QQQ,0.002,2011-12-30,leader1,green
+QQQ,0.002,2011-12-30,leader3,green range vol63-15
+QQQ,0.002,2011-12-30,balanced1,green
+QQQ,0.002,2011-12-30,balanced3,green votes variance
+QQQ,0.002,2012-12-31,leader1,green
+QQQ,0.002,2012-12-31,leader3,green range variance
+QQQ,0.002,2012-12-31,balanced1,absolute12
+QQQ,0.002,2012-12-31,balanced3,absolute12 variance green
+QQQ,0.002,2013-12-31,leader1,hold
+QQQ,0.002,2013-12-31,leader3,hold range green
+QQQ,0.002,2013-12-31,balanced1,cash75
+QQQ,0.002,2013-12-31,balanced3,cash75 range variance
+QQQ,0.002,2014-12-31,leader1,hold
+QQQ,0.002,2014-12-31,leader3,hold absolute12 near20
+QQQ,0.002,2014-12-31,balanced1,hold
+QQQ,0.002,2014-12-31,balanced3,hold absolute12 near20
+QQQ,0.002,2015-12-31,leader1,hold
+QQQ,0.002,2015-12-31,leader3,hold absolute12 near20
+QQQ,0.002,2015-12-31,balanced1,pullback
+QQQ,0.002,2015-12-31,balanced3,pullback hold absolute12
+QQQ,0.002,2016-12-30,leader1,hold
+QQQ,0.002,2016-12-30,leader3,hold near20 range
+QQQ,0.002,2016-12-30,balanced1,hold
+QQQ,0.002,2016-12-30,balanced3,hold near20 cash75
+QQQ,0.002,2017-12-29,leader1,hold
+QQQ,0.002,2017-12-29,leader3,hold near20 vol63-15
+QQQ,0.002,2017-12-29,balanced1,hold
+QQQ,0.002,2017-12-29,balanced3,hold near20 vol63-15
+QQQ,0.002,2018-12-31,leader1,hold
+QQQ,0.002,2018-12-31,leader3,hold near20 vol63-15
+QQQ,0.002,2018-12-31,balanced1,vol63-15
+QQQ,0.002,2018-12-31,balanced3,vol63-15 hold variance
+QQQ,0.002,2019-12-31,leader1,hold
+QQQ,0.002,2019-12-31,leader3,hold near20 range
+QQQ,0.002,2019-12-31,balanced1,vol63-15
+QQQ,0.002,2019-12-31,balanced3,vol63-15 hold variance
+QQQ,0.002,2020-12-31,leader1,hold
+QQQ,0.002,2020-12-31,leader3,hold near20 green
+QQQ,0.002,2020-12-31,balanced1,hold
+QQQ,0.002,2020-12-31,balanced3,hold cash75 near20
+QQQ,0.002,2021-12-31,leader1,hold
+QQQ,0.002,2021-12-31,leader3,hold near20 absolute12
+QQQ,0.002,2021-12-31,balanced1,hold
+QQQ,0.002,2021-12-31,balanced3,hold near20 absolute12
+QQQ,0.002,2022-12-30,leader1,near20
+QQQ,0.002,2022-12-30,leader3,near20 faber10 absolute12
+QQQ,0.002,2022-12-30,balanced1,near20
+QQQ,0.002,2022-12-30,balanced3,near20 faber10 absolute12
+QQQ,0.002,2023-12-29,leader1,hold
+QQQ,0.002,2023-12-29,leader3,hold near20 faber10
+QQQ,0.002,2023-12-29,balanced1,near20
+QQQ,0.002,2023-12-29,balanced3,near20 faber10 cash75
+QQQ,0.002,2024-12-31,leader1,faber10
+QQQ,0.002,2024-12-31,leader3,faber10 hold near20
+QQQ,0.002,2024-12-31,balanced1,faber10
+QQQ,0.002,2024-12-31,balanced3,faber10 near20 absolute12
+QQQ,0.002,2025-12-31,leader1,faber10
+QQQ,0.002,2025-12-31,leader3,faber10 hold near20
+QQQ,0.002,2025-12-31,balanced1,faber10
+QQQ,0.002,2025-12-31,balanced3,faber10 band variance
+QQQ,0.005,2005-12-30,leader1,near20
+QQQ,0.005,2005-12-30,leader3,near20 band absolute12
+QQQ,0.005,2005-12-30,balanced1,near20
+QQQ,0.005,2005-12-30,balanced3,near20 absolute12 pullback
+QQQ,0.005,2006-12-29,leader1,near20
+QQQ,0.005,2006-12-29,leader3,near20 band faber10
+QQQ,0.005,2006-12-29,balanced1,near20
+QQQ,0.005,2006-12-29,balanced3,near20 votes band
+QQQ,0.005,2007-12-31,leader1,hold
+QQQ,0.005,2007-12-31,leader3,hold near20 range
+QQQ,0.005,2007-12-31,balanced1,cash75
+QQQ,0.005,2007-12-31,balanced3,cash75 hold near20
+QQQ,0.005,2008-12-31,leader1,green
+QQQ,0.005,2008-12-31,leader3,green variance vol63-15
+QQQ,0.005,2008-12-31,balanced1,variance
+QQQ,0.005,2008-12-31,balanced3,variance green absolute12
+QQQ,0.005,2009-12-31,leader1,green
+QQQ,0.005,2009-12-31,leader3,green range vol63-15
+QQQ,0.005,2009-12-31,balanced1,green
+QQQ,0.005,2009-12-31,balanced3,green votes variance
+QQQ,0.005,2010-12-31,leader1,range
+QQQ,0.005,2010-12-31,leader3,range green vol63-15
+QQQ,0.005,2010-12-31,balanced1,variance
+QQQ,0.005,2010-12-31,balanced3,variance green votes
+QQQ,0.005,2011-12-30,leader1,green
+QQQ,0.005,2011-12-30,leader3,green range vol63-15
+QQQ,0.005,2011-12-30,balanced1,votes
+QQQ,0.005,2011-12-30,balanced3,votes green absolute12
+QQQ,0.005,2012-12-31,leader1,green
+QQQ,0.005,2012-12-31,leader3,green range absolute12
+QQQ,0.005,2012-12-31,balanced1,absolute12
+QQQ,0.005,2012-12-31,balanced3,absolute12 votes variance
+QQQ,0.005,2013-12-31,leader1,hold
+QQQ,0.005,2013-12-31,leader3,hold range cash75
+QQQ,0.005,2013-12-31,balanced1,cash75
+QQQ,0.005,2013-12-31,balanced3,cash75 range hold
+QQQ,0.005,2014-12-31,leader1,hold
+QQQ,0.005,2014-12-31,leader3,hold absolute12 near20
+QQQ,0.005,2014-12-31,balanced1,hold
+QQQ,0.005,2014-12-31,balanced3,hold absolute12 near20
+QQQ,0.005,2015-12-31,leader1,hold
+QQQ,0.005,2015-12-31,leader3,hold absolute12 near20
+QQQ,0.005,2015-12-31,balanced1,hold
+QQQ,0.005,2015-12-31,balanced3,hold absolute12 near20
+QQQ,0.005,2016-12-30,leader1,hold
+QQQ,0.005,2016-12-30,leader3,hold near20 range
+QQQ,0.005,2016-12-30,balanced1,hold
+QQQ,0.005,2016-12-30,balanced3,hold near20 cash75
+QQQ,0.005,2017-12-29,leader1,hold
+QQQ,0.005,2017-12-29,leader3,hold near20 vol63-15
+QQQ,0.005,2017-12-29,balanced1,hold
+QQQ,0.005,2017-12-29,balanced3,hold near20 cash75
+QQQ,0.005,2018-12-31,leader1,hold
+QQQ,0.005,2018-12-31,leader3,hold near20 vol63-15
+QQQ,0.005,2018-12-31,balanced1,vol63-15
+QQQ,0.005,2018-12-31,balanced3,vol63-15 hold near20
+QQQ,0.005,2019-12-31,leader1,hold
+QQQ,0.005,2019-12-31,leader3,hold near20 range
+QQQ,0.005,2019-12-31,balanced1,vol63-15
+QQQ,0.005,2019-12-31,balanced3,vol63-15 hold near20
+QQQ,0.005,2020-12-31,leader1,hold
+QQQ,0.005,2020-12-31,leader3,hold near20 cash75
+QQQ,0.005,2020-12-31,balanced1,cash75
+QQQ,0.005,2020-12-31,balanced3,cash75 hold near20
+QQQ,0.005,2021-12-31,leader1,hold
+QQQ,0.005,2021-12-31,leader3,hold near20 absolute12
+QQQ,0.005,2021-12-31,balanced1,hold
+QQQ,0.005,2021-12-31,balanced3,hold near20 cash75
+QQQ,0.005,2022-12-30,leader1,near20
+QQQ,0.005,2022-12-30,leader3,near20 faber10 absolute12
+QQQ,0.005,2022-12-30,balanced1,near20
+QQQ,0.005,2022-12-30,balanced3,near20 faber10 absolute12
+QQQ,0.005,2023-12-29,leader1,hold
+QQQ,0.005,2023-12-29,leader3,hold near20 faber10
+QQQ,0.005,2023-12-29,balanced1,near20
+QQQ,0.005,2023-12-29,balanced3,near20 faber10 cash75
+QQQ,0.005,2024-12-31,leader1,faber10
+QQQ,0.005,2024-12-31,leader3,faber10 hold near20
+QQQ,0.005,2024-12-31,balanced1,faber10
+QQQ,0.005,2024-12-31,balanced3,faber10 near20 absolute12
+QQQ,0.005,2025-12-31,leader1,faber10
+QQQ,0.005,2025-12-31,leader3,faber10 hold near20
+QQQ,0.005,2025-12-31,balanced1,faber10
+QQQ,0.005,2025-12-31,balanced3,faber10 band variance
+SPY,0.001,2005-12-30,leader1,band
+SPY,0.001,2005-12-30,leader3,band absolute12 pullback
+SPY,0.001,2005-12-30,balanced1,pullback
+SPY,0.001,2005-12-30,balanced3,pullback band faber10
+SPY,0.001,2006-12-29,leader1,band
+SPY,0.001,2006-12-29,leader3,band absolute12 faber10
+SPY,0.001,2006-12-29,balanced1,band
+SPY,0.001,2006-12-29,balanced3,band faber10 absolute12
+SPY,0.001,2007-12-31,leader1,hold
+SPY,0.001,2007-12-31,leader3,hold range vol63-15
+SPY,0.001,2007-12-31,balanced1,vol63-15
+SPY,0.001,2007-12-31,balanced3,vol63-15 near20 band
+SPY,0.001,2008-12-31,leader1,absolute12
+SPY,0.001,2008-12-31,leader3,absolute12 band faber10
+SPY,0.001,2008-12-31,balanced1,faber10
+SPY,0.001,2008-12-31,balanced3,faber10 absolute12 green
+SPY,0.001,2009-12-31,leader1,green
+SPY,0.001,2009-12-31,leader3,green faber10 band
+SPY,0.001,2009-12-31,balanced1,green
+SPY,0.001,2009-12-31,balanced3,green faber10 votes
+SPY,0.001,2010-12-31,leader1,green
+SPY,0.001,2010-12-31,leader3,green faber10 absolute12
+SPY,0.001,2010-12-31,balanced1,green
+SPY,0.001,2010-12-31,balanced3,green votes absolute12
+SPY,0.001,2011-12-30,leader1,green
+SPY,0.001,2011-12-30,leader3,green faber10 votes
+SPY,0.001,2011-12-30,balanced1,green
+SPY,0.001,2011-12-30,balanced3,green faber10 votes
+SPY,0.001,2012-12-31,leader1,green
+SPY,0.001,2012-12-31,leader3,green faber10 band
+SPY,0.001,2012-12-31,balanced1,green
+SPY,0.001,2012-12-31,balanced3,green faber10 votes
+SPY,0.001,2013-12-31,leader1,hold
+SPY,0.001,2013-12-31,leader3,hold green range
+SPY,0.001,2013-12-31,balanced1,green
+SPY,0.001,2013-12-31,balanced3,green range vol63-15
+SPY,0.001,2014-12-31,leader1,hold
+SPY,0.001,2014-12-31,leader3,hold near20 range
+SPY,0.001,2014-12-31,balanced1,range
+SPY,0.001,2014-12-31,balanced3,range cash75 green
+SPY,0.001,2015-12-31,leader1,hold
+SPY,0.001,2015-12-31,leader3,hold near20 range
+SPY,0.001,2015-12-31,balanced1,range
+SPY,0.001,2015-12-31,balanced3,range cash75 vol63-15
+SPY,0.001,2016-12-30,leader1,hold
+SPY,0.001,2016-12-30,leader3,hold near20 range
+SPY,0.001,2016-12-30,balanced1,hold
+SPY,0.001,2016-12-30,balanced3,hold near20 cash75
+SPY,0.001,2017-12-29,leader1,hold
+SPY,0.001,2017-12-29,leader3,hold near20 range
+SPY,0.001,2017-12-29,balanced1,hold
+SPY,0.001,2017-12-29,balanced3,hold near20 band
+SPY,0.001,2018-12-31,leader1,band
+SPY,0.001,2018-12-31,leader3,band hold near20
+SPY,0.001,2018-12-31,balanced1,band
+SPY,0.001,2018-12-31,balanced3,band hold near20
+SPY,0.001,2019-12-31,leader1,hold
+SPY,0.001,2019-12-31,leader3,hold near20 range
+SPY,0.001,2019-12-31,balanced1,hold
+SPY,0.001,2019-12-31,balanced3,hold cash75 near20
+SPY,0.001,2020-12-31,leader1,hold
+SPY,0.001,2020-12-31,leader3,hold band cash75
+SPY,0.001,2020-12-31,balanced1,band
+SPY,0.001,2020-12-31,balanced3,band cash75 hold
+SPY,0.001,2021-12-31,leader1,hold
+SPY,0.001,2021-12-31,leader3,hold band near20
+SPY,0.001,2021-12-31,balanced1,band
+SPY,0.001,2021-12-31,balanced3,band hold cash75
+SPY,0.001,2022-12-30,leader1,hold
+SPY,0.001,2022-12-30,leader3,hold band cash75
+SPY,0.001,2022-12-30,balanced1,band
+SPY,0.001,2022-12-30,balanced3,band cash75 variance
+SPY,0.001,2023-12-29,leader1,hold
+SPY,0.001,2023-12-29,leader3,hold cash75 band
+SPY,0.001,2023-12-29,balanced1,band
+SPY,0.001,2023-12-29,balanced3,band cash75 variance
+SPY,0.001,2024-12-31,leader1,hold
+SPY,0.001,2024-12-31,leader3,hold band green
+SPY,0.001,2024-12-31,balanced1,band
+SPY,0.001,2024-12-31,balanced3,band variance hold
+SPY,0.001,2025-12-31,leader1,hold
+SPY,0.001,2025-12-31,leader3,hold absolute12 variance
+SPY,0.001,2025-12-31,balanced1,variance
+SPY,0.001,2025-12-31,balanced3,variance votes absolute12
+SPY,0.002,2005-12-30,leader1,band
+SPY,0.002,2005-12-30,leader3,band absolute12 pullback
+SPY,0.002,2005-12-30,balanced1,pullback
+SPY,0.002,2005-12-30,balanced3,pullback band faber10
+SPY,0.002,2006-12-29,leader1,band
+SPY,0.002,2006-12-29,leader3,band absolute12 faber10
+SPY,0.002,2006-12-29,balanced1,band
+SPY,0.002,2006-12-29,balanced3,band faber10 absolute12
+SPY,0.002,2007-12-31,leader1,hold
+SPY,0.002,2007-12-31,leader3,hold range vol63-15
+SPY,0.002,2007-12-31,balanced1,vol63-15
+SPY,0.002,2007-12-31,balanced3,vol63-15 near20 band
+SPY,0.002,2008-12-31,leader1,absolute12
+SPY,0.002,2008-12-31,leader3,absolute12 band faber10
+SPY,0.002,2008-12-31,balanced1,faber10
+SPY,0.002,2008-12-31,balanced3,faber10 absolute12 green
+SPY,0.002,2009-12-31,leader1,green
+SPY,0.002,2009-12-31,leader3,green faber10 band
+SPY,0.002,2009-12-31,balanced1,green
+SPY,0.002,2009-12-31,balanced3,green faber10 votes
+SPY,0.002,2010-12-31,leader1,green
+SPY,0.002,2010-12-31,leader3,green faber10 absolute12
+SPY,0.002,2010-12-31,balanced1,green
+SPY,0.002,2010-12-31,balanced3,green votes absolute12
+SPY,0.002,2011-12-30,leader1,green
+SPY,0.002,2011-12-30,leader3,green faber10 band
+SPY,0.002,2011-12-30,balanced1,green
+SPY,0.002,2011-12-30,balanced3,green faber10 votes
+SPY,0.002,2012-12-31,leader1,green
+SPY,0.002,2012-12-31,leader3,green faber10 band
+SPY,0.002,2012-12-31,balanced1,green
+SPY,0.002,2012-12-31,balanced3,green faber10 votes
+SPY,0.002,2013-12-31,leader1,hold
+SPY,0.002,2013-12-31,leader3,hold green range
+SPY,0.002,2013-12-31,balanced1,green
+SPY,0.002,2013-12-31,balanced3,green range vol63-15
+SPY,0.002,2014-12-31,leader1,hold
+SPY,0.002,2014-12-31,leader3,hold near20 range
+SPY,0.002,2014-12-31,balanced1,range
+SPY,0.002,2014-12-31,balanced3,range green cash75
+SPY,0.002,2015-12-31,leader1,hold
+SPY,0.002,2015-12-31,leader3,hold near20 range
+SPY,0.002,2015-12-31,balanced1,range
+SPY,0.002,2015-12-31,balanced3,range vol63-15 cash75
+SPY,0.002,2016-12-30,leader1,hold
+SPY,0.002,2016-12-30,leader3,hold near20 range
+SPY,0.002,2016-12-30,balanced1,hold
+SPY,0.002,2016-12-30,balanced3,hold near20 cash75
+SPY,0.002,2017-12-29,leader1,hold
+SPY,0.002,2017-12-29,leader3,hold near20 range
+SPY,0.002,2017-12-29,balanced1,hold
+SPY,0.002,2017-12-29,balanced3,hold near20 band
+SPY,0.002,2018-12-31,leader1,band
+SPY,0.002,2018-12-31,leader3,band hold near20
+SPY,0.002,2018-12-31,balanced1,band
+SPY,0.002,2018-12-31,balanced3,band hold near20
+SPY,0.002,2019-12-31,leader1,hold
+SPY,0.002,2019-12-31,leader3,hold near20 range
+SPY,0.002,2019-12-31,balanced1,hold
+SPY,0.002,2019-12-31,balanced3,hold cash75 near20
+SPY,0.002,2020-12-31,leader1,hold
+SPY,0.002,2020-12-31,leader3,hold band cash75
+SPY,0.002,2020-12-31,balanced1,band
+SPY,0.002,2020-12-31,balanced3,band cash75 hold
+SPY,0.002,2021-12-31,leader1,hold
+SPY,0.002,2021-12-31,leader3,hold band near20
+SPY,0.002,2021-12-31,balanced1,band
+SPY,0.002,2021-12-31,balanced3,band hold cash75
+SPY,0.002,2022-12-30,leader1,hold
+SPY,0.002,2022-12-30,leader3,hold band cash75
+SPY,0.002,2022-12-30,balanced1,band
+SPY,0.002,2022-12-30,balanced3,band cash75 variance
+SPY,0.002,2023-12-29,leader1,hold
+SPY,0.002,2023-12-29,leader3,hold cash75 band
+SPY,0.002,2023-12-29,balanced1,band
+SPY,0.002,2023-12-29,balanced3,band cash75 variance
+SPY,0.002,2024-12-31,leader1,hold
+SPY,0.002,2024-12-31,leader3,hold band green
+SPY,0.002,2024-12-31,balanced1,band
+SPY,0.002,2024-12-31,balanced3,band variance hold
+SPY,0.002,2025-12-31,leader1,hold
+SPY,0.002,2025-12-31,leader3,hold absolute12 variance
+SPY,0.002,2025-12-31,balanced1,variance
+SPY,0.002,2025-12-31,balanced3,variance votes absolute12
+SPY,0.005,2005-12-30,leader1,band
+SPY,0.005,2005-12-30,leader3,band absolute12 pullback
+SPY,0.005,2005-12-30,balanced1,band
+SPY,0.005,2005-12-30,balanced3,band pullback absolute12
+SPY,0.005,2006-12-29,leader1,band
+SPY,0.005,2006-12-29,leader3,band absolute12 faber10
+SPY,0.005,2006-12-29,balanced1,band
+SPY,0.005,2006-12-29,balanced3,band faber10 absolute12
+SPY,0.005,2007-12-31,leader1,hold
+SPY,0.005,2007-12-31,leader3,hold range vol63-15
+SPY,0.005,2007-12-31,balanced1,vol63-15
+SPY,0.005,2007-12-31,balanced3,vol63-15 near20 band
+SPY,0.005,2008-12-31,leader1,absolute12
+SPY,0.005,2008-12-31,leader3,absolute12 band faber10
+SPY,0.005,2008-12-31,balanced1,faber10
+SPY,0.005,2008-12-31,balanced3,faber10 absolute12 green
+SPY,0.005,2009-12-31,leader1,green
+SPY,0.005,2009-12-31,leader3,green faber10 band
+SPY,0.005,2009-12-31,balanced1,green
+SPY,0.005,2009-12-31,balanced3,green faber10 votes
+SPY,0.005,2010-12-31,leader1,green
+SPY,0.005,2010-12-31,leader3,green faber10 absolute12
+SPY,0.005,2010-12-31,balanced1,green
+SPY,0.005,2010-12-31,balanced3,green votes absolute12
+SPY,0.005,2011-12-30,leader1,green
+SPY,0.005,2011-12-30,leader3,green faber10 band
+SPY,0.005,2011-12-30,balanced1,green
+SPY,0.005,2011-12-30,balanced3,green faber10 votes
+SPY,0.005,2012-12-31,leader1,green
+SPY,0.005,2012-12-31,leader3,green faber10 band
+SPY,0.005,2012-12-31,balanced1,green
+SPY,0.005,2012-12-31,balanced3,green faber10 votes
+SPY,0.005,2013-12-31,leader1,hold
+SPY,0.005,2013-12-31,leader3,hold green range
+SPY,0.005,2013-12-31,balanced1,green
+SPY,0.005,2013-12-31,balanced3,green range vol63-15
+SPY,0.005,2014-12-31,leader1,hold
+SPY,0.005,2014-12-31,leader3,hold near20 range
+SPY,0.005,2014-12-31,balanced1,range
+SPY,0.005,2014-12-31,balanced3,range green cash75
+SPY,0.005,2015-12-31,leader1,hold
+SPY,0.005,2015-12-31,leader3,hold near20 range
+SPY,0.005,2015-12-31,balanced1,range
+SPY,0.005,2015-12-31,balanced3,range cash75 vol63-15
+SPY,0.005,2016-12-30,leader1,hold
+SPY,0.005,2016-12-30,leader3,hold near20 range
+SPY,0.005,2016-12-30,balanced1,hold
+SPY,0.005,2016-12-30,balanced3,hold near20 cash75
+SPY,0.005,2017-12-29,leader1,hold
+SPY,0.005,2017-12-29,leader3,hold near20 range
+SPY,0.005,2017-12-29,balanced1,hold
+SPY,0.005,2017-12-29,balanced3,hold near20 band
+SPY,0.005,2018-12-31,leader1,hold
+SPY,0.005,2018-12-31,leader3,hold near20 band
+SPY,0.005,2018-12-31,balanced1,band
+SPY,0.005,2018-12-31,balanced3,band hold near20
+SPY,0.005,2019-12-31,leader1,hold
+SPY,0.005,2019-12-31,leader3,hold near20 range
+SPY,0.005,2019-12-31,balanced1,hold
+SPY,0.005,2019-12-31,balanced3,hold cash75 near20
+SPY,0.005,2020-12-31,leader1,hold
+SPY,0.005,2020-12-31,leader3,hold band cash75
+SPY,0.005,2020-12-31,balanced1,band
+SPY,0.005,2020-12-31,balanced3,band cash75 hold
+SPY,0.005,2021-12-31,leader1,hold
+SPY,0.005,2021-12-31,leader3,hold band near20
+SPY,0.005,2021-12-31,balanced1,band
+SPY,0.005,2021-12-31,balanced3,band hold cash75
+SPY,0.005,2022-12-30,leader1,hold
+SPY,0.005,2022-12-30,leader3,hold band cash75
+SPY,0.005,2022-12-30,balanced1,band
+SPY,0.005,2022-12-30,balanced3,band cash75 hold
+SPY,0.005,2023-12-29,leader1,hold
+SPY,0.005,2023-12-29,leader3,hold cash75 band
+SPY,0.005,2023-12-29,balanced1,band
+SPY,0.005,2023-12-29,balanced3,band cash75 variance
+SPY,0.005,2024-12-31,leader1,hold
+SPY,0.005,2024-12-31,leader3,hold band green
+SPY,0.005,2024-12-31,balanced1,band
+SPY,0.005,2024-12-31,balanced3,band cash75 hold
+SPY,0.005,2025-12-31,leader1,hold
+SPY,0.005,2025-12-31,leader3,hold absolute12 range
+SPY,0.005,2025-12-31,balanced1,absolute12
+SPY,0.005,2025-12-31,balanced3,absolute12 votes variance

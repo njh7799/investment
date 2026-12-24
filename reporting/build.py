@@ -261,15 +261,37 @@ def yearly_performance(curves):
             previous=end_equity
     return rows
 
+def unlevered_years(periods):
+    """Use the archived calendar-year results, including each scope's partial years."""
+    rows = []
+    for r in periods:
+        if r["period"] != "year":
+            continue
+        year = int(r["start"][:4])
+        rows.append({
+            "model": f'{r["scope"]} / {r["name"]}',
+            "year": year, "start": r["start"], "end": r["end"],
+            "total_return": r["total"], "mdd": r["mdd"],
+            "partial": r["start"][5:7] != "01" or r["end"] == "2026-12-23",
+        })
+    return rows
+
+
 def study_data(entry):
     folder=ROOT/entry['results']; tables=[]; metadata={}; downloads=[]
     for path in sorted(folder.glob('*')):
+        if entry['id']=='batch-18' and path.name=='rolling.csv.gz':
+            downloads.append(dict(name=path.name,url=copy_public(path)))
+            continue
         if path.suffix not in ('.csv','.json'): continue
         downloads.append(dict(name=path.name,url=copy_public(path)))
         if path.suffix=='.csv':
             frame=pd.read_csv(path); records=clean(frame.to_dict('records'))
             tables.append(dict(name=path.stem,columns=list(frame.columns),rows=records))
         else: metadata[path.stem]=json.loads(path.read_text())
+    if entry['id']=='batch-18':
+        tables.sort(key=lambda t:t['name']!='summary')
+        metadata['metadata']={'generated_through':tables[0]['rows'][0]['end']}
     # Full tables stay separate from page HTML to keep hundreds of variants cheap to browse.
     write(PUBLIC/'data'/f'{entry["id"]}-tables.json',tables)
     archive=ROOT/'reporting/archive'/f'{entry["id"]}.json.gz'
@@ -301,7 +323,10 @@ def study_data(entry):
         write(PUBLIC/chart,payload)
     yearly='data/'+entry['id']+'-yearly.json'
     yearly_rows=yearly_performance(yearly_curves)
-    if yearly_rows:
+    if entry['id']=='batch-18':
+        yearly_rows=unlevered_years(next(t['rows'] for t in tables if t['name']=='periods'))
+        yearly_note='저장한 연도별 누적 수익률과 연중 최대 낙폭입니다. 첫해는 각 평가 시작일, 마지막 해는 12월 23일까지입니다.'
+    elif yearly_rows:
         yearly_note='연구 때 저장한 일별 자산 곡선으로 계산했습니다. 연 수익률은 전년도 마지막 평가액 대비 해당 연도 마지막 평가액의 변화율이며, 연중 MDD는 전년도 마지막 평가액을 첫 기준점으로 포함해 그해 고점 대비 최대 하락률을 계산합니다.'
     else:
         yearly_note='이 분석에는 일별 포트폴리오 자산 곡선이 저장되어 있지 않아 연도별 수익률과 MDD를 계산할 수 없습니다. 기존 결과만으로 값을 추정하거나 전략을 다시 실행하지 않았습니다.'

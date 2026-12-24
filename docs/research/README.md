@@ -5,6 +5,7 @@
 | 문서 | 역할 |
 | --- | --- |
 | [프로그램 요약](program-summary.md) | 공개 모델 연구의 범위와 전체 결론 |
+| [비레버리지 ETF 연구](batches/18-unlevered-toss.md) | QQQ와 현금, 주식 순환, 금·장기채 분산, 연말 규칙 선택 |
 | [평가 방법론](methodology.md) | 기간, 지표, 비교군과 판정 기준 |
 | [블라인드 조사 프로토콜](discovery-protocol.md) | 탐색·원전 검증·사전등록·통합의 정보 분리 절차 |
 | [승격 기준](promotion-criteria.md) | 독립 전략, VO 대체와 addon의 사전 판정 기준 |

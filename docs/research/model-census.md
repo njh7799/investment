@@ -196,3 +196,9 @@ Perold·Sharpe의 constant-mix 원리와 ProShares의 레버리지 포지션 리
 
 - [19차](batches/19-vo-frontier.md) · [VO 조정 27계열](preregistrations/vo-frontier.yaml) × 3설정. 18차의 변동성·양봉·고점 신호를 기존 VO 비중 결정, 5/20 추가 참여에 적용한 자체 변형. 기존 VO나 QQQ 단독 신호를 신규 공개 전략으로 집계하지 않는다.
 - [20차](batches/20-us-lab.md) · [독립 질문과 적용 범위](preregistrations/us-lab.yaml). SPY 장중·야간, 거시환경·발표 일정, 적립·인출·투자 지연, 일일 재설정, 업종 분산·회복 진단. 업종 9종과 SPY로 월 균등·보유 비교군을 포함한 36개 포트폴리오. 기존 모멘텀과 균등 배분 원리를 사용한 실험도 포함한다.
+
+## 21차 위험 신호 후속 검증
+
+[등록](preregistrations/us-stress.yaml) · [후속 검증](preregistrations/us-stress-audit.yaml) · [보충 시점](preregistrations/us-stress-timing.yaml) · [결과](batches/21-us-stress.md)
+
+19·20차의 양봉·추세·업종 통계에 옵션 기간구조·금리·복합 경계를 적용한 14계열, 42개 신호와 네 가지 사용법을 평가했다. 5/20은 실제 진입 체결과 재시도 상태를 구분했다. 발표·생활비·적립·민감도 대조는 독립 공개 모델 수에 합산하지 않는다.

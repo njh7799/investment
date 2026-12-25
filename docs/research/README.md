@@ -5,6 +5,7 @@
 | 문서 | 역할 |
 | --- | --- |
 | [프로그램 요약](program-summary.md) | 공개 모델 연구의 범위와 전체 결론 |
+| [위험 신호와 실제 매매](batches/21-us-stress.md) | 옵션·업종·금리·발표일, VO 추가 매수와 가계 자금의 후속 검증 |
 | [VO 비중 조정](batches/19-vo-frontier.md) | 27계열에 대한 다중비교와 연도별 기여도 |
 | [미국 시장 탐색](batches/20-us-lab.md) | 목돈과 인출, 발표일, 변동성, 업종 배분 |
 | [비레버리지 ETF 연구](batches/18-unlevered-toss.md) | QQQ와 현금, 주식 순환, 금·장기채 분산, 연말 규칙 선택 |

@@ -583,3 +583,16 @@ test('VO experiments open on the full synthetic period and respect period links'
   await expect(page.locator('.table-period')).toHaveValue('gfc');
   await expect(page.locator('.data-table tbody tr').first()).toContainText('2007-10-09');
 });
+
+test('US stress tables keep the full history and distinguish diagnostic units',async({page})=>{
+  await page.goto('research/batch-21/?table=periods');
+  await expect(page.locator('.table-period')).toHaveValue('full');
+  await expect(page.locator('.data-table tbody tr').first()).toContainText('1999-03-10');
+  await page.locator('.table-kind').selectOption('capital');
+  await expect(page.locator('.data-table thead')).toContainText('초기 자산(달러)');
+  await expect(page.locator('.data-table thead')).toContainText('진입 횟수');
+  await page.locator('.table-kind').selectOption('households');
+  await expect(page.locator('.data-table thead')).toContainText('최초 연 인출률');
+  await page.locator('.table-kind').selectOption('risk-audit');
+  await expect(page.locator('.table-count')).toContainText('36행');
+});

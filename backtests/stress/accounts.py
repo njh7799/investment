@@ -19,8 +19,10 @@ def entry(opens, parts, rate, fee):
     return opens[:, -1] * units * (1 - fee) + max(0, cash) * growth ** (days - parts)
 
 
-def withdraw(opens, buffers, annual, inflation, rate, fee):
+def withdraw(opens, buffers, annual, inflation, rate, fee, prior_closes):
     """Each column is one policy, each row a historical start."""
+    if prior_closes.shape != opens.shape:
+        raise ValueError("missing prior close")
     n = opens.shape[1] - 1
     size = np.asarray([b for b, _ in buffers])
     rule = np.asarray([policy for _, policy in buffers])
@@ -32,7 +34,8 @@ def withdraw(opens, buffers, annual, inflation, rate, fee):
         price = opens[:, i, None] * (1 - fee)
         if i and i % 12 == 0:
             fill = (rule == "annual") | (
-                (rule == "positive") & (opens[:, i, None] > opens[:, i - 12, None])
+                (rule == "positive")
+                & (prior_closes[:, i, None] > prior_closes[:, i - 12, None])
             )
             topup = np.maximum(amount * np.minimum(size, n - i) - cash, 0) * fill
             sold = np.minimum(topup / price, units)
@@ -74,6 +77,9 @@ def households(frames):
                 first.to_numpy(), months + 1
             )
             starts = first.index[:-months].date
+            prior = np.lib.stride_tricks.sliding_window_view(
+                frame.Close.shift().loc[first.index].to_numpy(), months + 1
+            )
             if years >= 10:
                 seq = sequence(prices[:, 1:] / prices[:, :-1])
                 orders.append(
@@ -98,7 +104,7 @@ def households(frames):
                 if years < 10:
                     continue
                 for draw, inf in product([0.03, 0.04, 0.05, 0.06], [0.0, 0.02, 0.04]):
-                    levels = withdraw(prices, schedules, draw, inf, rate, fee)
+                    levels = withdraw(prices, schedules, draw, inf, rate, fee, prior)
                     for j, (size, policy) in enumerate(schedules):
                         x = levels[:, j]
                         rows.append(

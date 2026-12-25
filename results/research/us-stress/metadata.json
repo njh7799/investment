@@ -17,12 +17,12 @@
   },
   "source": {
     "backtests/stress/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "backtests/stress/accounts.py": "f3916dccef792485e2c26ac517ffcb3da70ade2e83bebceec0008e7e2a713a93",
+    "backtests/stress/accounts.py": "23f9aef982687a77ad325ba837891f3a43b2fa95fde4836d40e23aa4a6b9bdd6",
     "backtests/stress/audit.py": "c5c95ec6d197426fe4fbf58f7cd1b8ff1b0334a84f22ac77370ba5b6d4d758ab",
     "backtests/stress/events.py": "3ce5c91a3b8dbd3a922684c7565984c1533b3863d00f09a2104aa14c58eefe07",
     "backtests/stress/outcomes.py": "e8f389971cd2bcf7dbdf291868160b0ea4536c98d22bca4361eefabcb4a4413d",
     "backtests/stress/signals.py": "4cc9a17e1e08028cc7b98bf475960f48da8975cde6c59406dd6c432c8469265e",
-    "backtests/stress/study.py": "d7d25c10a3bb366a2d1c1a05e4fc0dc51bff00b5cdce26979e52d545d2e63c79",
+    "backtests/stress/study.py": "52bb8ef078d1283b1073a8273cc56e278e967528f359a0843cf8e44d9d2c18d7",
     "backtests/stress/trades.py": "3339342437d3ad988a21860809037ea766d7d8dff9b93152ad3d5d978531fcf1",
     "backtests/unlevered/engine.py": "96b257ee6ca2e3be637b9cc589c7765d63b5a0f020d6967f0ad7bb1339473103",
     "backtests/us_lab/bls.csv": "57fab0ebed55a759c0aca2f2ae3acdec6b6ae065f8389848fc27a362e8520912",
@@ -34,6 +34,7 @@
     "backtests/us_lab/industry.py": "9e5bce97f6286ff67de265c099deed5945a31ce5c9044feec3bb0e8b6f315928",
     "backtests/us_lab/questions.py": "a3f53ece3861dc9d2d75e4be4b3a4e95768c9bfe144b73488563aca0d4c41a73",
     "docs/research/preregistrations/us-stress-audit.yaml": "fcda7c3c818e1a81614bee688dfa4f84be84114c682d174106b18aacd57ce316",
+    "docs/research/preregistrations/us-stress-timing.yaml": "646e4aa1b750385bde12b9576fd22fc919de6e74757057ae2f8a6ee2835b4243",
     "docs/research/preregistrations/us-stress.yaml": "c31e4388f896b2c930b78739c9f3993e4102158ead6735869f88dc9be86488fa",
     "scripts/update_market_data.py": "6060a1c4e81d0b1190b27afc28cfcc2a1baac25d9e07f56e47e64fa32fb5e08e"
   }

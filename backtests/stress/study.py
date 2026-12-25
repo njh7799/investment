@@ -37,6 +37,7 @@ def run():
     extras.update(entry_audit(market))
     extras["risk-audit.csv"] = risk_audit(market)
     sources = [
+        REG / "us-stress-timing.yaml",
         REG / "us-stress-audit.yaml",
         REG / "us-stress.yaml",
         *sorted(Path("backtests/stress").glob("*.py")),

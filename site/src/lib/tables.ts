@@ -19,11 +19,15 @@ document.querySelectorAll<HTMLElement>('[data-tables]').forEach(root=>{
     Object.assign(titles,{periods:'기간별 성과와 비용',selection:'연말 규칙 선택'});
     Object.assign(headers,{scope:'자산군',fee:'편도 비용',longest_days:'최장 미회복 일수',total:'누적 수익률',members:'선택 규칙',signal:'선정일'});
   }
-  const lab=/\/batch-(19|20)-tables\.json$/.test(root.dataset.tables||'');
+  const lab=/\/batch-(19|20|21)-tables\.json$/.test(root.dataset.tables||'');
   const periodNames:Record<string,string>=lab ? {...periods,full:'전체'} : periods;
   if(lab){
     Object.assign(titles,{periods:'기간별 성과와 비용',checks:'계열별 검토', 'annual-edge':'연도별 로그수익 차이',diagnostics:'관측 비교',flows:'진입과 인출',sequence:'수익 순서 비교'});
     Object.assign(headers,{longest_days:'최장 미회복 일수',total:'누적 수익률',benchmark:'비교군',primary:'대표 설정',screen:'재검토 조건 통과',annual_log_edge:'연율 로그수익 차이',experiment:'실험',months:'개월 수',samples:'표본 수',minimum:'최소 잔액',median:'잔액 중앙값',below_one:'초기자금 미달 비율',exhaustion:'소진 비율',win_rate:'기준 초과 비율',cost2_cagr:'편도 0.2% CAGR',cost5_cagr:'편도 0.5% CAGR',recent_cagr:'최근 10년 CAGR'});
+  }
+  if(root.dataset.tables?.endsWith('/batch-21-tables.json')){
+    Object.assign(titles,{capital:'시작 자산 변경',conditional:'월간 위험별 관찰',events:'발표일 검토',horizons:'금리와 변동성 역전 이후',households:'투자와 생활비',order:'수익 순서와 인출·적립',placebo:'진입 조건 순환 이동',risk:'다음 달 위험 비교','risk-audit':'동일 월 예측 오차',sensitivity:'추가 매수 민감도'});
+    Object.assign(headers,{median:'중앙값',asset:'자산',event_type:'발표',days:'대조 간격',policy:'방식',years:'연수',gain:'오차 감소율',draw:'최초 연 인출률',initial:'초기 자산(달러)',count:'진입 횟수',exhausted:'소진 비율',cash_rate:'가정 현금 금리',inflation:'가정 물가 상승률',episodes:'차이 구간',wins:'개선 구간',defense:'방어 통과',growth:'성장 통과'});
   }
   const query=new URLSearchParams(location.search);
   let initial=true,exact=query.get('model')||'';
@@ -39,7 +43,7 @@ document.querySelectorAll<HTMLElement>('[data-tables]').forEach(root=>{
     if(!table)return;
     const keys=table.columns.includes('scope')&&table.columns.includes('benchmark')
       ? ['scope','name','period','fee','start','end','total','cagr','mdd','longest_days','annual_trades']
-      : lab ? ['model','period','fee_rate','start','end','total','cagr','mdd','longest_days','annual_trades','screen'] : coreColumns;
+      : lab ? ['model','initial','count','period','fee_rate','start','end','total','cagr','mdd','longest_days','annual_trades','screen'] : coreColumns;
     const columns=columnMode.value==='key'&&table.columns.includes('cagr')&&table.columns.includes('mdd')?keys.filter(c=>table.columns.includes(c)):table.columns;
     const records=table.rows.filter(r=>(!period.value||r.period===period.value)&&(!exact||(r.model||r.scenario)===exact)&&Object.entries(r).map(([k,v])=>String(v)+' '+display(k,v)).join(' ').toLowerCase().includes(search.value.trim().toLowerCase()));
     if(sort)records.sort((a,b)=>{

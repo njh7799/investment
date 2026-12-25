@@ -280,7 +280,7 @@ def archived_years(periods):
 def study_data(entry):
     folder=ROOT/entry['results']; tables=[]; metadata={}; downloads=[]
     for path in sorted(folder.glob('*')):
-        if entry['id'] in ('batch-18','batch-19','batch-20') and path.name.endswith('.csv.gz'):
+        if entry['id'] in ('batch-18','batch-19','batch-20','batch-21') and path.name.endswith('.csv.gz'):
             downloads.append(dict(name=path.name,url=copy_public(path)))
             continue
         if path.suffix not in ('.csv','.json'): continue
@@ -289,7 +289,7 @@ def study_data(entry):
             frame=pd.read_csv(path); records=clean(frame.to_dict('records'))
             tables.append(dict(name=path.stem,columns=list(frame.columns),rows=records))
         else: metadata[path.stem]=json.loads(path.read_text())
-    if entry['id'] in ('batch-18','batch-19','batch-20'):
+    if entry['id'] in ('batch-18','batch-19','batch-20','batch-21'):
         tables.sort(key=lambda t:t['name']!='summary')
         metadata.setdefault('metadata',{'generated_through':tables[0]['rows'][0]['end']})
     # Full tables stay separate from page HTML to keep hundreds of variants cheap to browse.
@@ -323,7 +323,7 @@ def study_data(entry):
         write(PUBLIC/chart,payload)
     yearly='data/'+entry['id']+'-yearly.json'
     yearly_rows=yearly_performance(yearly_curves)
-    if entry['id'] in ('batch-18','batch-19','batch-20'):
+    if entry['id'] in ('batch-18','batch-19','batch-20','batch-21'):
         yearly_rows=archived_years(next(t['rows'] for t in tables if t['name']=='periods'))
         yearly_note='저장한 연도별 누적 수익률과 연중 최대 낙폭입니다. 첫해는 각 평가 시작일, 마지막 해는 12월 23일까지입니다.'
     elif yearly_rows:

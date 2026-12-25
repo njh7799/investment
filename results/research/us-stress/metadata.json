@@ -1,0 +1,38 @@
+{
+  "generated_through": "2026-12-23",
+  "inputs": {
+    "Cboe": "1e843c4bd678271059168b6ac333c41dd12ce6a37e82ce566315fb085d17e746",
+    "QQQ": "2f42635ff89db0d519ee41d99c0ca0403df928907dcd384a68cd1d532a5e6089",
+    "SPY": "37275ff6899bd72f2606f90c8b38c1fd7ba5b52aeff47d3713c3214e1be9d4dc",
+    "TQQQ": "676542f08656b38af0d0060c53b8bd57186156497f97a32da21959aacf7f4778",
+    "XLB": "9700231654082ba56a7fd8d4ef7fc5482140840ba82efbeedff854818d148f88",
+    "XLE": "7d3987339668cc2f26b4418d9565c4aa7054ecef04f89b0a7fa16c6b01f55e14",
+    "XLF": "6ddeb03f29ba8f15112a297a78c3a9df5112ea2b51759e8d792bebb23adb083d",
+    "XLI": "cc9622490973d846f0c4e38026a8662cc5dd2967b089faa5dfa065c138e13a0d",
+    "XLK": "8fb2c0536c63444e8500d921e094aef1bdb95a522143be43284438108af6f3c6",
+    "XLP": "2844806e36c2b116892f01ffd5d57222b4291b0c60c0a8d27d01016ce627be57",
+    "XLU": "830e915c8c290bceaf5f4f264e7974716c6aaa569a5c33f8c1939c5af4cf0214",
+    "XLV": "787a2e2760eefc80e526dd07b8a131f3d7863176d827587357ab0c1425644a67",
+    "XLY": "8728439f2722bf7c18648e1834c68eaca30b6243cea3d8c1f7ba34daa0724d27"
+  },
+  "source": {
+    "backtests/stress/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "backtests/stress/accounts.py": "f3916dccef792485e2c26ac517ffcb3da70ade2e83bebceec0008e7e2a713a93",
+    "backtests/stress/events.py": "3ce5c91a3b8dbd3a922684c7565984c1533b3863d00f09a2104aa14c58eefe07",
+    "backtests/stress/outcomes.py": "e8f389971cd2bcf7dbdf291868160b0ea4536c98d22bca4361eefabcb4a4413d",
+    "backtests/stress/signals.py": "4cc9a17e1e08028cc7b98bf475960f48da8975cde6c59406dd6c432c8469265e",
+    "backtests/stress/study.py": "98a748eb59a1738b0ba1f0588aed80d97a1814634275a35c94a78dba79f80620",
+    "backtests/stress/trades.py": "a24641e746c6a7422283ec9e2d34619805486276f1b2d0daa8c2b724ec7b01fd",
+    "backtests/unlevered/engine.py": "96b257ee6ca2e3be637b9cc589c7765d63b5a0f020d6967f0ad7bb1339473103",
+    "backtests/us_lab/bls.csv": "57fab0ebed55a759c0aca2f2ae3acdec6b6ae065f8389848fc27a362e8520912",
+    "backtests/us_lab/common.py": "4686def8155a1bae0d31760ebdb381087f422a7988b9a819ebe42e12dbbd569f",
+    "backtests/us_lab/context.csv": "7b312ad492e2bc4a985b482fd6a8d1348f46f1e0192f3339df8f7da30f297513",
+    "backtests/us_lab/flows.py": "3773c3c8a8ed2a894bfb80bf517df2d7397fe5b276718a5c8af9e419d2c5a057",
+    "backtests/us_lab/fomc.csv": "8a9145fa7c471dfbda360f973276f8b7378c373c336d2f4fe3cee09dd9f097e0",
+    "backtests/us_lab/frontier.py": "8c29359b12a74c9e74beb63b59436a9fb1c4d542b3fc537484183849c2a58b09",
+    "backtests/us_lab/industry.py": "9e5bce97f6286ff67de265c099deed5945a31ce5c9044feec3bb0e8b6f315928",
+    "backtests/us_lab/questions.py": "a3f53ece3861dc9d2d75e4be4b3a4e95768c9bfe144b73488563aca0d4c41a73",
+    "docs/research/preregistrations/us-stress.yaml": "c31e4388f896b2c930b78739c9f3993e4102158ead6735869f88dc9be86488fa",
+    "scripts/update_market_data.py": "6060a1c4e81d0b1190b27afc28cfcc2a1baac25d9e07f56e47e64fa32fb5e08e"
+  }
+}

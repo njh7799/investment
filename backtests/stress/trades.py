@@ -10,7 +10,7 @@ from backtests.us_lab.frontier import integer_path, resampling
 from .signals import GRID
 
 
-def addon(frame, base, cross, bad, mode, fee):
+def addon(frame, base, cross, bad, mode, fee, *, initial=100000.0):
     """A blocked trigger is not an attempt. A filled trade anchors the stop."""
     ix = frame.index
     if mode not in ("gate", "exit") or not all(
@@ -22,7 +22,7 @@ def addon(frame, base, cross, bad, mode, fee):
     core = base.to_numpy()
     triggers = cross.to_numpy()
     blocks = bad.to_numpy()
-    cash = 100000.0
+    cash = float(initial)
     qty = 0
     anchor = None
     attempted = False

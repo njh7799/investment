@@ -8,6 +8,7 @@ from backtests.us_lab.common import HERE, REG, RESULTS, START, read, write
 from backtests.us_lab.industry import SECTORS
 
 from .accounts import households
+from .audit import entry_audit, risk_audit
 from .events import by_risk, event_table
 from .outcomes import horizons, monthly_risk
 from .signals import signals, term
@@ -33,7 +34,10 @@ def run():
         if x.isna().any().any():
             raise ValueError((name, x[x.isna().any(axis=1)].to_string()))
     rows, summary, extras = evaluate(market, flags)
+    extras.update(entry_audit(market))
+    extras["risk-audit.csv"] = risk_audit(market)
     sources = [
+        REG / "us-stress-audit.yaml",
         REG / "us-stress.yaml",
         *sorted(Path("backtests/stress").glob("*.py")),
         *[
